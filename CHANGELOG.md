@@ -4,6 +4,19 @@ All notable changes to mbel are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is SemVer
 (see AGENTS.md "Version management and releases").
 
+## [0.5.4] - 2026-12-06
+
+### Documentation
+
+- **Licensing boundary.** `docs/license-notes.md` records how third-party
+  material is classified: transcription-level ports (TomFrost/Jexl — 12
+  files, `Apache-2.0 AND MIT`) versus behavioral reimplementations
+  (the expr surface — `builtin/*.mbt`, `expr/check.mbt`, `expr/lower.mbt`,
+  the tokenizer/parser, VM and optimizer — written against
+  `builtin.go`/`checker` semantics, Apache-2.0 only). The README
+  licensing section states the split and links the note;
+  `tools/check_notices.mjs` fails if that link disappears.
+
 ## [0.5.3] - 2026-12-06
 
 ### Fixed
