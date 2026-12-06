@@ -174,7 +174,8 @@ expr playground 验收用例(4 条)暴露三类问题,处置如下(证据:v1.17.
    "2024-01-01T00:00:00Z",expr-lang 预期 `true`(时间串按 RFC3339 解析,
    23h59m = 86340000000000ns < 86400000000000ns)。
    现状盘点(2026-09-07):`duration()`/`date()`/`now()`/`timezone()` 内置
-   已有最小 UTC/ISO 实现(builtin/time.mbt,duration 返回纳秒数);缺的是
+   已有实现(builtin/time.mbt,duration 返回纳秒数;`timezone()` 为 UTC +
+   固定偏移 IANA 子集,见 0.5.1);缺的是
    **时间串在运算符里的隐式解析** —— `request.Time - resource.Age` 当前按
    JS 弱类型得 NaN(string - string),进而整条表达式得 `false`(非报错)。
    4.5 需落时:RFC3339 串在 `-`/比较等二元运算中隐式转为时间值

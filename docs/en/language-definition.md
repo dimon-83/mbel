@@ -225,11 +225,12 @@ transforms are registered per engine instance (no reflection — see
   documented cuts (`(?m)`, `\D`/`\W`/`\S` inside a class, in-class `\P{…}`,
   `(?U)`, `(?-i)` in an `(?i)` scope);
   `upper`/`lower`
-  are ASCII-only; time is the minimal UTC/ISO subset, with `now()`,
-  `date()` and `duration()` all in int64 nanoseconds so that time and
-  duration arithmetic is exact int64 addition; JSON numbers are
-  doubles (integers above 2^53 lose exactness in context data; literals
-  and `toJSON` of int64 are exact).
+  are ASCII-only; time is UTC plus a fixed-offset IANA subset
+  (`Asia/Shanghai` and the other no-DST +08:00/+09:00 zones), with
+  `now()`, `date()` and `duration()` all in int64 nanoseconds so that
+  time and duration arithmetic is exact int64 addition; JSON numbers
+  are doubles (integers above 2^53 lose exactness in context data;
+  literals and `toJSON` of int64 are exact).
 - `//` is a comment (expr parity), not floor division.
 - Bracket predicates `items[.expr]` are accepted (classic-dialect
   compatibility);

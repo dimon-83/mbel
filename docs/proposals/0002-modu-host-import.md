@@ -66,6 +66,10 @@ What the source review confirmed, aligned against what modu's write path needs.
 | Two-type numeric runtime: `Value` carries `NumVal(Double)` **and** `IntVal(Int64)` — expr-dialect integer literals and pure-integer arithmetic stay `IntVal` (Int64 wrap, Go semantics, `evaluator/evaluator.mbt:390-393`); int∘float promotes to double (`:395-398`); `sum` over all-int input stays `IntVal` (`evaluator/aggregates.mbt:105-127`); bitwise range-checks via Int64 and returns `IntVal` (`builtin/bitwise.mbt:27-33`) — one of several Int64 paths, not the only round-trip | `ast/ast.mbt:28-48`; `evaluator/evaluator.mbt:389-398` | literal-derivation integer arithmetic is exact; env-sourced integers lose integer-ness at the JSON boundary (see M3) |
 | Error positions: parse errors carry line:col (`ParseErrExpr(msg, line, col)` → `parse error at L:C`); checked mode reports `(L:C)` and per-function body positions | `playground/web/web.mbt:129-142`; CHANGELOG [Unreleased] | **exists but modu does not surface it** (M0-1) |
 
+> Timezone note: the "UTC only" above is the state at proposal time;
+> 0.5.1 added the fixed-offset IANA subset (`Asia/Shanghai`, `Asia/Tokyo`, …).
+> The unit is still int64 ns.
+
 Alignment summary against modu's needs:
 
 | modu write-path need | Status |
