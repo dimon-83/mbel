@@ -487,8 +487,14 @@ in `SPDX-FileCopyrightText`.
   `engine/`) and its ported test suites. Upstream copyright, the full
   MIT text and the per-file covered-material table:
   **[THIRD_PARTY_NOTICES.md:64](THIRD_PARTY_NOTICES.md#tomfrostjexl)**.
-- **expr-lang/expr** — MIT, Copyright (c) 2018 Anton Medvedev. The two
-  transcribed test-fixture tables; same file.
+- **expr-lang/expr** — MIT, Copyright (c) 2018 Anton Medvedev. Only two
+  transcribed test-fixture tables (`expr_test/want_table_test.mbt`,
+  `expr_test/checker_ok_test.mbt`) are covered material. The rest of the
+  expr surface — `builtin/*.mbt`, `expr/check.mbt`, `expr/lower.mbt`,
+  the tokenizer/parser, the VM and the optimizer — is original MoonBit
+  written against `builtin.go`/`checker` semantics, not line-by-line
+  copied, so it stays Apache-2.0. The boundary and why it matters for
+  the MIT obligation: **[docs/license-notes.md](docs/license-notes.md)**.
 
 Files that merely exercise or host the legacy dialect are original mbel
 work and stay Apache-2.0, with a pointer to the notices file in their

@@ -96,6 +96,12 @@ if (!readme.includes('THIRD_PARTY_NOTICES.md:64')) {
 if (!readme.includes('THIRD_PARTY_NOTICES.md#tomfrostjexl')) {
   fail('README.mbt.md must link THIRD_PARTY_NOTICES.md#tomfrostjexl');
 }
+// The README must also point at the derived-vs-rewritten boundary note,
+// which is what explains why only some files are dual licensed.
+if (!readme.includes('docs/license-notes.md')) {
+  fail('README.mbt.md must link docs/license-notes.md');
+}
+read('docs/license-notes.md');
 const jexlHeading = notices.split('\n')[63] ?? '';
 if (!/^##\s+TomFrost\/Jexl/.test(jexlHeading)) {
   fail(
