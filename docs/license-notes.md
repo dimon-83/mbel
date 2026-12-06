@@ -83,19 +83,40 @@ from category 2 to category 1 — for example a builtin is replaced by a
 direct transcription of `builtin.go` — it must be added to the covered
 table and the notices with it.
 
-## Open item (flagged, not decided)
+## 3. Data-level transcription — Unicode License V3
 
 `evaluator/unicode_classes.mbt` is generated from Go's `unicode` package
 tables (`tools/unicode_oracle`) so that `\p{…}` agrees with Go's regexp
-by construction. The tables originate in the Unicode Character Database;
-whether the file should carry a Unicode/Go attribution in
-`THIRD_PARTY_NOTICES.md` is a decision for a license review, not a
-code change. It is listed here so the question is not lost.
+by construction. The tables originate in the Unicode Character Database
+(`Categories.txt`, `Scripts.txt`). This is a third category: not MIT
+source, and not a behavioral reimplementation — it is a transcription of
+**Unicode data**.
+
+Unicode data is licensed under the **Unicode License V3**
+(SPDX `Unicode-3.0`), which requires the copyright + permission notice
+to appear with all copies or in associated documentation. Apache-2.0
+does not satisfy that on its own, so:
+
+- the file's header carries `SPDX-License-Identifier: Apache-2.0 AND Unicode-3.0`
+  and `SPDX-FileCopyrightText: 1991-2026 Unicode, Inc.`;
+- the full V3 text ships in [`LICENSE-UNICODE.txt`](../LICENSE-UNICODE.txt)
+  and in the UCD section of [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md);
+- `tools/check_notices.mjs` fails if any of the above disappears, or if
+  the generator stops emitting the header (so regeneration cannot drop
+  the notice).
+
+Consistency is checkable, not just asserted: the ranges match
+`https://www.unicode.org/Public/17.0.0/ucd/Scripts.txt` (e.g. `Beria_Erfe`
+= `16EA0..16EB8`, `16EBB..16ED3`), and regenerating with Go 1.27
+reproduces the committed range pairs unchanged. Go's own `unicode`
+tables are the intermediate; the underlying data rights are Unicode's.
 
 ## Where the terms live
 
 - [LICENSE](../LICENSE) — Apache-2.0, mbel's own outbound license.
+- [LICENSE-UNICODE.txt](../LICENSE-UNICODE.txt) — Unicode License V3,
+  for the UCD range tables.
 - [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) — upstream
-  copyrights, full MIT text, per-file covered material.
+  copyrights, full MIT + Unicode V3 text, per-file covered material.
 - [README](../README.mbt.md#license-and-third-party-notices) — the
   short pointer for users of the published package.

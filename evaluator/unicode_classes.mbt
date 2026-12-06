@@ -1,10 +1,17 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: Apache-2.0 AND Unicode-3.0
+// SPDX-FileCopyrightText: 1991-2026 Unicode, Inc.
 // AUTO-GENERATED from Go's unicode package — do not edit.
 // Regenerate with tools/unicode_oracle (see tools/README.md).
 //
 // expr's `\p{…}` is Go's regexp, so these ranges are Go's own tables:
 // agreement is by construction rather than by matching Unicode versions.
 // The regex translator expands a class name into a core character class.
+//
+// The ranges transcribe Unicode Character Database data (general
+// categories and Scripts.txt) as embedded in Go's unicode package
+// (Go 1.27, Unicode 17.0.0). Copyright © 1991-2026 Unicode, Inc.;
+// used under the Unicode License V3 — see THIRD_PARTY_NOTICES.md
+// (Unicode Character Database) and LICENSE-UNICODE.txt.
 
 ///|
 let unicode_class_ranges : Array[(String, Array[(Int32, Int32)])] = [

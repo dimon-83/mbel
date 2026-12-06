@@ -147,6 +147,44 @@ for (const { path: rel, copyright } of covered) {
   }
 }
 
+// ---------------------------------------------------------------- Unicode data
+// `evaluator/unicode_classes.mbt` transcribes UCD tables (general categories,
+// Scripts.txt) as embedded in Go's unicode package. Unicode data is not MIT:
+// it uses the Unicode License V3, which requires the copyright + permission
+// notice to travel with copies (or with documentation). This block is the
+// machine check that the notice actually ships and survives regeneration.
+const UNICODE_NOTICE_LINES = [
+  'UNICODE LICENSE V3',
+  'Copyright © 1991-2026 Unicode, Inc.',
+  'Permission is hereby granted, free of charge',
+  'THE DATA FILES AND SOFTWARE ARE PROVIDED "AS IS"',
+];
+const unicodeLicense = read('LICENSE-UNICODE.txt');
+for (const line of UNICODE_NOTICE_LINES) {
+  if (!unicodeLicense.includes(line)) fail(`LICENSE-UNICODE.txt lacks "${line}"`);
+}
+if (!notices.includes('## Unicode Character Database (UCD)')) {
+  fail('THIRD_PARTY_NOTICES.md lacks the Unicode Character Database section');
+}
+for (const line of UNICODE_NOTICE_LINES) {
+  if (!notices.includes(line)) fail(`THIRD_PARTY_NOTICES.md lacks the Unicode notice line "${line}"`);
+}
+if (!notices.includes('Unicode-3.0')) fail('THIRD_PARTY_NOTICES.md must name SPDX Unicode-3.0');
+
+const unicodeHead = read('evaluator/unicode_classes.mbt').split('\n').slice(0, 16).join('\n');
+for (const required of [
+  'SPDX-License-Identifier: Apache-2.0 AND Unicode-3.0',
+  'SPDX-FileCopyrightText: 1991-2026 Unicode, Inc.',
+  'Unicode License V3',
+  'LICENSE-UNICODE.txt',
+]) {
+  if (!unicodeHead.includes(required)) fail(`evaluator/unicode_classes.mbt header lacks "${required}"`);
+}
+const unicodeOracle = read('tools/unicode_oracle/main.go');
+for (const required of ['Unicode License V3', 'LICENSE-UNICODE.txt', 'Unicode-3.0']) {
+  if (!unicodeOracle.includes(required)) fail(`tools/unicode_oracle/main.go does not preserve "${required}" in regenerated headers`);
+}
+
 console.log(
-  `notices OK: LICENSE is Apache-2.0, ${Object.keys(SECTIONS).length} upstream MIT attributions, ${covered.length} covered files carry SPDX headers`,
+  `notices OK: LICENSE is Apache-2.0, ${Object.keys(SECTIONS).length} upstream MIT attributions, ${covered.length} covered files carry SPDX headers, Unicode V3 notice ships`,
 );

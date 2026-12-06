@@ -78,7 +78,11 @@ crashes there); mbel returns undefined.
   own `unicode` package (general categories and scripts, 212 names). expr's
   `\p{…}` is Go's regexp, so taking the tables from Go makes agreement a
   property of the build rather than of matching Unicode versions.
-  Run: `cd tools/unicode_oracle && go run . ../../evaluator/unicode_classes.mbt`.
+  Run: `cd tools/unicode_oracle && go run . ../../evaluator/unicode_classes.mbt`
+  then `moon fmt evaluator/unicode_classes.mbt`.
+  The emitted data is Unicode-owned: the file is `Apache-2.0 AND Unicode-3.0`,
+  the generator writes the Unicode V3 notice header, and the full text ships in
+  `LICENSE-UNICODE.txt` + `THIRD_PARTY_NOTICES.md` (UCD section). Do not strip it.
 
 ## Time differential corpus (`date`)
 

@@ -63,15 +63,22 @@ func main() {
 	sort.Strings(names)
 
 	var b strings.Builder
-	b.WriteString("// SPDX-License-Identifier: Apache-2.0\n")
+	b.WriteString("// SPDX-License-Identifier: Apache-2.0 AND Unicode-3.0\n")
+	b.WriteString("// SPDX-FileCopyrightText: 1991-2026 Unicode, Inc.\n")
 	b.WriteString("// AUTO-GENERATED from Go's unicode package — do not edit.\n")
 	b.WriteString("// Regenerate with tools/unicode_oracle (see tools/README.md).\n")
 	b.WriteString("//\n")
 	b.WriteString("// expr's `\\p{…}` is Go's regexp, so these ranges are Go's own tables:\n")
 	b.WriteString("// agreement is by construction rather than by matching Unicode versions.\n")
-	b.WriteString("// The regex translator expands a class name into a core character class.\n\n")
+	b.WriteString("// The regex translator expands a class name into a core character class.\n")
+	b.WriteString("//\n")
+	b.WriteString("// The ranges transcribe Unicode Character Database data (general\n")
+	b.WriteString("// categories and Scripts.txt) as embedded in Go's unicode package\n")
+	b.WriteString("// (Go 1.27, Unicode 17.0.0). Copyright © 1991-2026 Unicode, Inc.;\n")
+	b.WriteString("// used under the Unicode License V3 — see THIRD_PARTY_NOTICES.md\n")
+	b.WriteString("// (Unicode Character Database) and LICENSE-UNICODE.txt.\n\n")
 	b.WriteString("///|\n")
-	b.WriteString("let unicode_class_ranges : Array[(String, Array[(Int, Int)])] = [\n")
+	b.WriteString("let unicode_class_ranges : Array[(String, Array[(Int32, Int32)])] = [\n")
 	total := 0
 	for _, n := range names {
 		var t *unicode.RangeTable
@@ -107,7 +114,7 @@ func main() {
 	b.WriteString("///|\n")
 	b.WriteString("/// Ranges for a `\\p{…}` name (a general category like `L`, `Lu` or a\n")
 	b.WriteString("/// script like `Greek`), or `None` when the name is not a class.\n")
-	b.WriteString("pub fn unicode_class(name : String) -> Array[(Int, Int)]? {\n")
+	b.WriteString("pub fn unicode_class(name : String) -> Array[(Int32, Int32)]? {\n")
 	b.WriteString("  for entry in unicode_class_ranges {\n")
 	b.WriteString("    let (n, rs) = entry\n")
 	b.WriteString("    if n == name {\n")

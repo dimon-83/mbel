@@ -487,6 +487,13 @@ in `SPDX-FileCopyrightText`.
   `engine/`) and its ported test suites. Upstream copyright, the full
   MIT text and the per-file covered-material table:
   **[THIRD_PARTY_NOTICES.md:64](THIRD_PARTY_NOTICES.md#tomfrostjexl)**.
+- **Unicode Character Database** — Unicode License V3, Copyright ©
+  1991-2026 Unicode, Inc. The `\p{…}` range tables in
+  `evaluator/unicode_classes.mbt` are transcribed UCD data
+  (`Categories.txt`/`Scripts.txt`, via Go's `unicode` tables), so the
+  file is `Apache-2.0 AND Unicode-3.0`; full text in
+  [LICENSE-UNICODE.txt](LICENSE-UNICODE.txt) and the UCD section of
+  **[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md#unicode-character-database-ucd)**.
 - **expr-lang/expr** — MIT, Copyright (c) 2018 Anton Medvedev. Only two
   transcribed test-fixture tables (`expr_test/want_table_test.mbt`,
   `expr_test/checker_ok_test.mbt`) are covered material. The rest of the
