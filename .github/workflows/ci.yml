@@ -80,3 +80,32 @@ jobs:
           moon build --target wasm-gc --release
           cp _build/wasm-gc/release/build/playground/web/web.wasm playground/mbel.wasm
           node tools/check_abi.mjs
+
+      # The C-ABI artifact is the one non-JS hosts vendor; rebuild and
+      # verify it too so its date units / timezone behavior cannot drift
+      # from the source independently of the js-string artifact.
+      - name: Verify committed C-ABI wasm
+        run: node tools/check_abi.mjs --cabi
+
+      - name: Rebuild C-ABI wasm and verify the fresh artifact
+        run: |
+          moon build --target wasm --release
+          cp _build/wasm/release/build/playground/web/web.wasm playground/mbel-cabi.wasm
+          node tools/check_abi.mjs --cabi
+
+  notices:
+    runs-on: ubuntu-latest
+    name: third-party notices
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      # The ported Jexl/expr files are Apache-2.0 AND MIT; this fails if a
+      # covered file loses its SPDX header or the MIT grant disappears.
+      - name: Check license notices
+        run: node tools/check_notices.mjs
+

@@ -249,7 +249,12 @@ You can browse and install extra skills here:
   `git config core.hooksPath .githooks`) runs `moon check` plus `moon test`
   on the default target; IT DOES NOTHING UNTIL `core.hooksPath` IS SET, and
   a fresh clone has no gate. CI (`.github/workflows/ci.yml`) runs the full
-  three-target matrix on every push to `main` and every pull request. Never
+  three-target matrix on every push to `main` and every pull request, plus
+  the `abi` job (rebuilds and checks both wasm artifacts — js-string and
+  C-ABI — against the manifest and the time contract in
+  `tools/check_abi.mjs`) and the `notices` job (`tools/check_notices.mjs`:
+  Apache-2.0 LICENSE, both upstream MIT attributions, SPDX headers on
+  every file `THIRD_PARTY_NOTICES.md` lists as covered). Never
   run `moon fmt` as part of a gate — the pinned toolchain's formatter
   rewrites unrelated files.
 

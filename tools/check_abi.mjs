@@ -105,6 +105,39 @@ if (cabi) {
   );
 }
 
+// One fixed instant so the time contract below is deterministic. The
+// import is `() -> i64` Unix **milliseconds**; the engine converts to its
+// internal nanoseconds itself, so `now()` must be exactly 1e6× this.
+const NOW_MS = 1700000000000n;
+
+// Time contract: an embedder-visible artifact must carry the same units
+// and zone offsets as the MoonBit source. nanosecond timestamps and the
+// fixed-offset IANA subset (Asia/Shanghai, Tokyo, …) are the two places a
+// stale wasm has historically diverged — check both on each artifact.
+const TIME_CASES = [
+  ['duration("1s")', '1000000000'],
+  ['duration("1h30m")', '5400000000000'],
+  ['date("2024-01-02T03:04:05Z")', '1704164645000000000'],
+  ['date("2024-01-02T03:04:05+08:00")', '1704135845000000000'],
+  ['date(timezone("Asia/Shanghai"), "2024-01-02 03:04:05")', '1704135845000000000'],
+  ['timezone("Asia/Tokyo")', '"Asia/Tokyo"'],
+  ['now()', String(NOW_MS * 1000000n)],
+];
+
+function checkTimeContract(callExpr) {
+  for (const [expr, want] of TIME_CASES) {
+    const got = callExpr(expr);
+    if (got !== want) {
+      fail(`time contract: ${expr} => ${got}, want ${want}`);
+    }
+  }
+  // An unknown zone must be an error envelope, not a silent fallback.
+  const unknown = callExpr('timezone("Bogus/Zone")');
+  if (!String(unknown).includes('$error')) {
+    fail(`time contract: unknown zone did not error: ${unknown}`);
+  }
+}
+
 if (!cabi) {
   await smokeJsString(manifest, module);
 } else {
@@ -121,7 +154,7 @@ console.log(
 
 async function smokeJsString(manifest, module) {
   const instance = await WebAssembly.instantiate(module, {
-    __moonbit_time_unstable: { now: () => 0n },
+    __moonbit_time_unstable: { now: () => NOW_MS },
   });
   const exported = instance.exports;
 
@@ -135,6 +168,8 @@ async function smokeJsString(manifest, module) {
 
   const arithmetic = JSON.parse(exported.eval_expr('1 + 2', '{}', 'walk'));
   if (arithmetic !== 3) fail(`eval_expr smoke: expected 3, got ${arithmetic}`);
+
+  checkTimeContract((expr) => exported.eval_expr(expr, '{}', 'walk'));
 
   const typeError = JSON.parse(exported.eval_checked('1 + "a"', '{}', 'walk'));
   if (!typeError || typeof typeError.$error !== 'string') {
@@ -218,7 +253,7 @@ async function smokeCabi(manifest, module, path) {
   try {
     instance = await WebAssembly.instantiate(module, {
       wasi_snapshot_preview1: { fd_write: () => 0 },
-      __moonbit_time_unstable: { now: () => 0n },
+      __moonbit_time_unstable: { now: () => NOW_MS },
     });
   } catch (error) {
     fail(`cannot instantiate ${path}: ${error.message}`);
@@ -273,6 +308,8 @@ async function smokeCabi(manifest, module, path) {
   if (call('eval_expr', ['1 + 2', '{}', 'walk']) !== '3') {
     fail('C-ABI eval_expr smoke: expected "3"');
   }
+
+  checkTimeContract((expr) => call('eval_expr', [expr, '{}', 'walk']));
 
   const typeError = JSON.parse(call('eval_checked', ['1 + "a"', '{}', 'walk']));
   if (typeError?.$code !== 'CHECK_TYPE' || !typeError?.$pos) {
