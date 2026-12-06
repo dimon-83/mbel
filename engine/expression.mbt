@@ -1,8 +1,11 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: Apache-2.0 AND MIT
+// SPDX-FileCopyrightText: 2020 Tom Shawver
 // mbel — MoonBit Expression Language
-// jexl package: Expression type.
+// engine package: Expression type.
 //
-// Ported from Jexl's lib/Expression.js. An Expression wraps an
+// Ported from Jexl's lib/Expression.js (TomFrost/Jexl v2.3.0, MIT — see
+// THIRD_PARTY_NOTICES.md at the repository root for the upstream
+// copyright and license text). An Expression wraps an
 // expression string and lazily compiles (tokenize + parse) it against
 // the owning Jexl instance's element registry. The compiled AST is
 // cached and reused by later evaluations.

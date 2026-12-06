@@ -473,3 +473,24 @@ moon run cmd/main -- "2+2"      # expression runner
 See also: [docs/parity-contract.md](docs/parity-contract.md) (JS
 semantics and known divergences) and
 [docs/expr-gap-analysis.md](docs/expr-gap-analysis.md).
+
+## License and third-party notices
+
+mbel's own work is under the Apache License 2.0
+([LICENSE](LICENSE)). Part of the code is ported from MIT-licensed
+projects, and every ported file is therefore dual licensed —
+`SPDX-License-Identifier: Apache-2.0 AND MIT` plus the upstream holder
+in `SPDX-FileCopyrightText`.
+
+- **TomFrost/Jexl** — v2.3.0, MIT, Copyright (c) 2020 Tom Shawver. The
+  legacy dialect (`lexer/`, `grammar/`, `parser/`, `ast/`, `evaluator/`,
+  `engine/`) and its ported test suites. Upstream copyright, the full
+  MIT text and the per-file covered-material table:
+  **[THIRD_PARTY_NOTICES.md:64](THIRD_PARTY_NOTICES.md#tomfrostjexl)**.
+- **expr-lang/expr** — MIT, Copyright (c) 2018 Anton Medvedev. The two
+  transcribed test-fixture tables; same file.
+
+Files that merely exercise or host the legacy dialect are original mbel
+work and stay Apache-2.0, with a pointer to the notices file in their
+header. `node tools/check_notices.mjs` (run in CI) fails if a covered
+file loses its notice or a new Jexl port is not declared there.

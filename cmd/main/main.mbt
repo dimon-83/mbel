@@ -1,4 +1,10 @@
+// SPDX-License-Identifier: Apache-2.0
 // mbel expression runner — evaluates Jexl expressions end to end.
+//
+// Runs the Jexl-compatible legacy dialect. The grammar/lexer/parser/
+// evaluator/ast/engine packages it drives are Apache-2.0 AND MIT;
+// the TomFrost/Jexl copyright and MIT text are in
+// THIRD_PARTY_NOTICES.md at the repository root.
 //
 // Usage:
 //   moon run cmd/main -- "<expression>"

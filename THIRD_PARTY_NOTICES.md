@@ -73,6 +73,9 @@ package.
 
 | mbel file | Upstream source | Ported content |
 | --- | --- | --- |
+| [`ast/ast.mbt`](ast/ast.mbt) | `lib/parser/handlers.js` | the AST node taxonomy the ported parser builds — `Literal`, `Identifier`, `BinaryExpression`, `UnaryExpression`, `ConditionalExpression`, `ArrayLiteral`, `ObjectLiteral`, `FilterExpression`, `FunctionCall` — and its operand layout |
+| [`engine/engine.mbt`](engine/engine.mbt) | `lib/Jexl.js` | the Jexl instance: element registry, transform/function pools, per-instance operator add/remove, compile/eval entry points |
+| [`engine/expression.mbt`](engine/expression.mbt) | `lib/Expression.js` | lazy compile with AST caching bound to an instance's element registry |
 | [`lexer/lexer.mbt`](lexer/lexer.mbt) | `lib/Lexer.js` | tokenization behavior: longest-first element matching, word-boundary rules for identifier-like symbols, numeric/identifier recognition, quote unescaping |
 | [`grammar/grammar.mbt`](grammar/grammar.mbt) | `lib/grammar.js` | token-type classification and the element definitions (symbols, precedence, associativity) visible to the lexer and parser |
 | [`parser/parser.mbt`](parser/parser.mbt) | `lib/parser/Parser.js`, `lib/parser/handlers.js`, `lib/parser/states.js` | the finite-state-machine parser and its cursor-based AST construction |

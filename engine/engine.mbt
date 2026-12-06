@@ -1,8 +1,11 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: Apache-2.0 AND MIT
+// SPDX-FileCopyrightText: 2020 Tom Shawver
 // mbel — MoonBit Expression Language
-// jexl package: top-level API — Jexl class.
+// engine package: top-level API — the Jexl class.
 //
-// Ported from Jexl's lib/Jexl.js. An instance owns its element
+// Ported from Jexl's lib/Jexl.js (TomFrost/Jexl v2.3.0, MIT — see
+// THIRD_PARTY_NOTICES.md at the repository root for the upstream
+// copyright and license text). An instance owns its element
 // registry (operators can be added or removed per instance) and an
 // evaluator Grammar holding transform/function pools and op tables.
 // Because MoonBit is synchronous, eval and evalSync are the same

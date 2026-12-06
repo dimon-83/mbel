@@ -1,6 +1,15 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: Apache-2.0 AND MIT
+// SPDX-FileCopyrightText: 2020 Tom Shawver
 // mbel — MoonBit Expression Language
 // ast package: AST node types for parsed expressions
+//
+// The node taxonomy is Jexl's parser output: `Literal`, `Identifier`,
+// `BinaryExpression`, `UnaryExpression`, `ConditionalExpression`,
+// `ArrayLiteral`, `ObjectLiteral`, `FilterExpression` and `FunctionCall`
+// are the `type`s built by lib/parser/handlers.js in TomFrost/Jexl
+// v2.3.0 (MIT — see THIRD_PARTY_NOTICES.md at the repository root for
+// the upstream copyright and license text). PointerNode and the
+// expr-front-end nodes are mbel additions.
 
 ///|
 /// Discriminant for the different AST node types produced by the Parser.
