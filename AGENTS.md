@@ -310,8 +310,11 @@ You can browse and install extra skills here:
      `python3 tools/gen_abi_mbt.py`, rebuild both wasm artifacts, and
      confirm `node tools/check_abi.mjs` plus `--cabi` still pass.
   3. `moon package` and inspect the publish zip.
-  4. Annotated tag `v<version>` on the bump commit.
-  5. `moon publish` — before the first registry publish, fill `repository`
+  4. Annotated tag `v<version>` on the bump commit, pushed to the remote.
+  5. GitHub Release for that tag (`gh release create v<version> --notes-file
+     …`, notes from the CHANGELOG section). A tag without a release is a hole
+     in the published history — 0.5.3 and 0.5.4 shipped without one.
+  6. `moon publish` — before the first registry publish, fill `repository`
      and `description` in `moon.mod`.
 
 - Agent rule: never bump `version`, add a tag, or publish unless the user
