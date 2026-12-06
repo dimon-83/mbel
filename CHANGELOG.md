@@ -4,6 +4,48 @@ All notable changes to mbel are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is SemVer
 (see AGENTS.md "Version management and releases").
 
+## [Unreleased]
+
+### Fixed
+
+- **Prefix `not` with keyword operands.** `not true`, `not false`,
+  `not nil`, `not not x` and `true and not false` were rejected with
+  "unexpected keyword 'not'": the parser only treated `not` as unary
+  when the operand was not a keyword. `not`/`!` now accept every operand
+  start expr accepts (`not if …` / `not let …` stay parse errors, as in
+  expr). The Compile-mode mismatch message also reports the operator as
+  written (`invalid operation: not …` vs `! …`), matching expr.
+- **Docs:** removed the stale "timezone library is UTC only" claims in
+  `docs/{zh,en}/language-definition.md` and the gap analysis — `timezone()`
+  has resolved the fixed-offset IANA subset since 0.5.1.
+- **Third-party notices (completeness).** `ast/ast.mbt`,
+  `engine/engine.mbt` and `engine/expression.mbt` are ports of Jexl
+  (`lib/parser/handlers.js` AST shapes, `lib/Jexl.js`, `lib/Expression.js`)
+  but still carried only `SPDX-License-Identifier: Apache-2.0`. They now
+  carry `Apache-2.0 AND MIT` plus `SPDX-FileCopyrightText: 2020 Tom
+  Shawver`, are listed in `THIRD_PARTY_NOTICES.md`, and the ported test
+  header no longer says `jexl_test` (the package is `engine_test`). The
+  Jexl CLI and differential harness (`cmd/main/main.mbt`,
+  `tools/jexl_driver.js`, `tools/run_diff.sh`) point at the notices file.
+  `README.md`/`README.mbt.md` gain a licensing section that points at
+  `THIRD_PARTY_NOTICES.md:64` (the TomFrost/Jexl section).
+
+### Added
+
+- **Time-contract ABI checks.** `tools/check_abi.mjs` now asserts int64
+  nanosecond units, date offsets, the `Asia/Shanghai`/`Asia/Tokyo`
+  locations, the unknown-zone error, and the host stub's ms→ns
+  conversion (fixed 1700000000000 ms instant) on both the js-string and
+  C-ABI artifacts. CI also rebuilds and verifies the C-ABI artifact,
+  which previously was neither rebuilt nor checked.
+- **License-notice guard.** `tools/check_notices.mjs` (CI job `notices`)
+  fails if `LICENSE` is not Apache-2.0, if
+  `THIRD_PARTY_NOTICES.md` loses either upstream MIT attribution or the
+  MIT grant, if any covered Jexl/expr file loses its
+  `SPDX-License-Identifier: Apache-2.0 AND MIT` / upstream copyright
+  header, or if a file that declares itself a Jexl port is missing from
+  the covered-material table.
+
 ## [0.5.2] - 2026-11-11
 
 ### Fixed
