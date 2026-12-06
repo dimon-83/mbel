@@ -4,6 +4,23 @@ All notable changes to mbel are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is SemVer
 (see AGENTS.md "Version management and releases").
 
+## [0.5.5] - 2026-12-06
+
+### Fixed
+
+- **Unicode data licensing.** `evaluator/unicode_classes.mbt` redistributes a
+  transcription of Unicode Character Database ranges (`Categories.txt` /
+  `Scripts.txt`, via Go's `unicode` tables) for `\p{…}` / `\P{…}`. The
+  Unicode License V3 requires its copyright + permission notice to travel
+  with copies; the file was Apache-2.0 only with a "pending review" note, so
+  the license/distribution review failed on the retained-notice condition.
+  The file now carries `Apache-2.0 AND Unicode-3.0` +
+  `SPDX-FileCopyrightText: 1991-2026 Unicode, Inc.`; the full V3 text ships
+  in a new `LICENSE-UNICODE.txt` and in the UCD section of
+  `THIRD_PARTY_NOTICES.md`; the generator (`tools/unicode_oracle`) emits that
+  header so regeneration cannot drop it; and `tools/check_notices.mjs` fails
+  if any part of the notice disappears.
+
 ## [0.5.4] - 2026-12-06
 
 ### Documentation
