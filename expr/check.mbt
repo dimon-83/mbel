@@ -352,7 +352,9 @@ fn infer(n : ENode, scope : Scope, ctx : CheckCtx) -> Nature raise CheckError {
             BoolN | UnknownN => BoolN
             other =>
               raise CheckError::CheckErr(
-                "invalid operation: ! (mismatched type " +
+                "invalid operation: " +
+                op +
+                " (mismatched type " +
                 nature_name(other) +
                 ")",
                 line,

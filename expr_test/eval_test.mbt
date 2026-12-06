@@ -339,6 +339,17 @@ test "expr eval: unary precedence and unary minus on expressions" {
 }
 
 ///|
+test "expr eval: prefix not and keyword literal operands" {
+  expect_eval("not true", @ast.BoolVal(false), "not true")
+  expect_eval("not false", @ast.BoolVal(true), "not false")
+  expect_eval("not not true", @ast.BoolVal(true), "double not")
+  expect_eval("true and not false", @ast.BoolVal(true), "and not")
+  expect_eval("false or not true", @ast.BoolVal(false), "or not")
+  expect_eval("!false", @ast.BoolVal(true), "bang form")
+  expect_eval("not (1 > 2)", @ast.BoolVal(true), "not parenthesized")
+}
+
+///|
 test "expr eval: escape family through string values" {
   expect_eval("\"\\101\"", @ast.StrVal("A"), "octal escape")
   expect_eval("\"\\u{1F600}\"", @ast.StrVal("\u{1F600}"), "u{} escape")

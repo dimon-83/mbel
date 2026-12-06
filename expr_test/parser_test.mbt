@@ -147,6 +147,22 @@ test "expr parser: unary vs power precedence (expr parity)" {
 }
 
 ///|
+test "expr parser: prefix not takes a keyword literal operand" {
+  // expr compiles `not true` / `not not x`; the keyword literals are
+  // operands, so `not` there is the unary operator, not a modifier.
+  expect_dump("not true", "un(not,true)", "not true")
+  expect_dump("not false", "un(not,false)", "not false")
+  expect_dump("not nil", "un(not,nil)", "not nil parses (type error at check)")
+  expect_dump("not not x", "un(not,un(not,id:x))", "double not")
+  expect_dump("true and not false", "bin(and,true,un(not,false))", "and not")
+  // `if`/`let` are not operands — expr rejects these too.
+  expect_dump(
+    "not if true { 1 } else { 2 }", "parse error at", "if is not an operand",
+  )
+  expect_dump("not let x = 1; x", "parse error at", "let is not an operand")
+}
+
+///|
 test "expr parser: ?? mixing rules" {
   // `1 + 2 ?? 3` is legal: ?? (prec 500) binds tighter than +.
   expect_dump("1 + 2 ?? 3", "bin(+,int:1,bin(??,int:2,int:3))", "?? inside +")

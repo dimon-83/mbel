@@ -661,26 +661,31 @@ fn Parser::parse_unary_inner(self : Parser) -> ENode raise ParseErrorExpr {
     return self.parse_binary(90)
   }
   if self.at_kw("not") {
-    // not is a unary operator only when not followed by an infix
-    // keyword (not in / not matches …) — those are handled in the
-    // binary loop after a left operand exists.
-    match self.peek().kind {
-      TkKeyword | TkEOF => ()
-      TkIdent | TkInt | TkFloat | TkStr | TkBytes | TkPointer | TkOperator => {
-        let t = self.peek()
-        if t.kind is TkOperator &&
-          !(t.text == "(" ||
-          t.text == "[" ||
-          t.text == "{" ||
-          t.text == "." ||
-          t.text == "?.") {
-          // e.g. `not )` — treat as identifier below
-        } else {
-          self.pos += 1
-          let not2 = self.toks[self.pos - 1]
-          return EUnary("not", self.parse_binary(50), not2.line, not2.col)
-        }
-      }
+    // `not` in operand position is the unary operator (expr's `!`); the
+    // infix forms (`not in`, `not matches`, …) are handled in the binary
+    // loop, after a left operand exists. Any token that can start an
+    // operand makes it unary — including the keyword literals, so
+    // `not true` / `not nil` / `not not x` parse exactly like expr.
+    let t = self.peek()
+    let starts_operand = match t.kind {
+      TkKeyword =>
+        t.text == "true" ||
+        t.text == "false" ||
+        t.text == "nil" ||
+        t.text == "not"
+      TkIdent | TkInt | TkFloat | TkStr | TkBytes | TkPointer => true
+      TkOperator =>
+        t.text == "(" ||
+        t.text == "[" ||
+        t.text == "{" ||
+        t.text == "." ||
+        t.text == "?."
+      TkEOF => false
+    }
+    if starts_operand {
+      self.pos += 1
+      let not2 = self.toks[self.pos - 1]
+      return EUnary("not", self.parse_binary(50), not2.line, not2.col)
     }
   }
   self.parse_postfix()

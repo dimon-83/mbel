@@ -112,6 +112,24 @@ test "checker: known-type operator mismatches are compile errors" {
 }
 
 ///|
+test "checker: unary not reports the operator as written" {
+  // expr keeps the source spelling in the message: `not 1` says
+  // "not", `!1` says "!" (checker/checker_test.go: `not IntPtr`).
+  expect_checked_err(
+    "not 1", "invalid operation: not (mismatched type int) (1:1)", 0, "not int",
+  )
+  expect_checked_err(
+    "!1", "invalid operation: ! (mismatched type int) (1:1)", 0, "bang int",
+  )
+  expect_checked_err(
+    "not \"a\"", "invalid operation: not (mismatched type string) (1:1)", 0, "not string",
+  )
+  expect_checked("not true", "false", "not true")
+  expect_checked("not not true", "true", "double not")
+  expect_checked("true and not false", "true", "and not")
+}
+
+///|
 test "checker: conditions must be bool when statically known" {
   expect_checked_err(
     "if 1 { 2 } else { 3 }", "non-bool expression (type int) used as condition (1:4)",
