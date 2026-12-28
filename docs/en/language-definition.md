@@ -12,6 +12,9 @@ Two notes up front:
   dynamic env, typed runtime) and `Engine::eval_expr_checked` (Compile mode
   — the same language plus static type errors). The classic dialect (legacy)
   (`Engine::eval`) has different, JS-flavored semantics.
+- **Check only.** `Engine::check_expr_checked` applies the Compile-mode
+  parse/type/name checks without evaluating or constant-folding the
+  expression; runtime-only failures are outside its contract.
 - **Values.** Runtime values are `BoolVal`, `IntVal` (int64), `NumVal`
   (float64), `StrVal`, `ArrayVal`, `ObjectVal`, `NullVal`, `UndefVal`.
   Context data (JSON) produces floats; **integer literals and integer

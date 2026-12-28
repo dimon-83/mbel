@@ -50,6 +50,12 @@ overloads unambiguously or provides a documented alias:
   the same unit as mbel's existing `date()`/`now()`/`duration()`. String
   inputs use common ISO/Go layouts; numeric inputs are interpreted as
   nanoseconds, not eKuiper's milliseconds.
+- **`date_diff(a, b)` returns `b - a` in int64 nanoseconds**, matching
+  eKuiper's `time.Sub` (`time.Duration`) rather than a day count, even
+  though eKuiper's documentation prose says "days". **`day_of_week` is
+  0-based (Sunday = 0 … Saturday = 6)**, matching Go's `time.Weekday`
+  returned by eKuiper's implementation; eKuiper's prose saying Sunday = 1
+  is a documentation mismatch.
 - **JSON numbers** follow mbel's `fromJSON` mapping: integral values in
   ±(2^53-1) become `IntVal`, other numbers `NumVal`.
 - **String indices** (`indexof`, `substring`) are UTF-8 byte offsets, as
@@ -69,6 +75,12 @@ overloads unambiguously or provides a documented alias:
 - **Locale separators** for 3-argument `format` cover a curated CLDR
   subset (the documented `en_US`, `de_DE`, `de_CH` examples and common
   locales); unknown locales raise an error.
+- **`cast` follows eKuiper's `ToType`/`ToInt`**: string-to-`bigint` uses
+  Go `strconv.ParseInt(..., 0, ...)`, so a fractional string such as
+  `"1.9"` is rejected (`invalid integer`); numeric-to-`bigint` is allowed
+  and truncates toward zero (`cast(1.9, "bigint")` → `1`). The second
+  argument must be one of `bigint`, `float`, `string`, `boolean`,
+  `datetime`, `bytea`.
 
 ## Documented cuts
 

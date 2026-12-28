@@ -90,13 +90,14 @@ let v = try {
 // @ast.StrVal("adult")
 ```
 
-三个求值入口(详见[环境与配置](environment.md)):
+三个求值入口和一个只检查入口(详见[环境与配置](environment.md)):
 
 | 入口 | 方言/模式 | 行为 |
 |---|---|---|
 | `Engine::eval` | 经典方言(legacy) | JS 动态语义,兼容语料锁定 |
 | `Engine::eval_expr` | 标准方言,**Eval 模式** | 类型化运行时语义,无静态检查 |
 | `Engine::eval_expr_checked` | 标准方言,**Compile 模式** | 先跑静态 checker(类型错误、未知名) |
+| `Engine::check_expr_checked` | 标准方言,**Compile 模式,只检查** | 与 `eval_expr_checked` 相同的静态检查但不求值;运行时才知道的值不会导致误拒 |
 
 术语说明:**标准方言**指现代表达式语法(类型化语义,规格见[语言定义](language-definition.md));**经典方言(legacy)**指 v0.2 起锁定的兼容语法(JS 弱类型语义),只修不增。两种方言都可在两种执行引擎(walk-tree 树遍历解释器 / 字节码 VM)上求值,结果一致。
 

@@ -45,6 +45,7 @@ len($env)     # 上下文键的数量
 
 - `Engine::eval_expr`(Eval 模式,对应 expr 的 `expr.Eval`):缺失键求值为 nil/undefined——动态、不报错:`missing ?? "fallback"` → `"fallback"`。
 - `Engine::eval_expr_checked`(Compile 模式,对应 expr 的 `expr.Compile`):checker 校验每个顶层标识符必须能解析到上下文键、注册的函数/transform/聚合或 `let` 绑定;否则报 `unknown name <name>`(expr 文案)。对可能缺席的名字,在上下文中显式放入键(可为 nil)。
+- `Engine::check_expr_checked`(Compile 模式,只检查):执行与 `eval_expr_checked` 相同的解析、静态类型检查和名字检查,但不求值、也不做常量折叠。仅在运行时值上才失败的表达式——对未知形状做 JSONPath 查询、非法 base64、自定义回调——可以通过此入口。发布期尚无真实记录时用它做静态校验。
 - `Engine::eval`(legacy Jexl 方言):JS 语义——缺失键为 undefined,比较与下钻按 JavaScript 行为。
 
 ## 实例状态与隔离

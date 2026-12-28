@@ -661,6 +661,16 @@ test "eKuiper conversion, encoding and misc builtins" {
     @ast.IntVal(12L),
     "cast bigint string",
   )
+  // eKuiper's ToType(bigint) -> ToInt(CONVERT_ALL): strings go through
+  // Go strconv.ParseInt (no fractional literals); numeric floats truncate.
+  expect_expr_err_both(
+    "cast(\"1.9\",\"bigint\")", "invalid integer", "cast bigint fractional string",
+  )
+  expect_expr_both(
+    "cast(1.9,\"bigint\")",
+    @ast.IntVal(1L),
+    "cast bigint fractional number",
+  )
   expect_expr_both("cast(1,\"float\")", @ast.NumVal(1.0), "cast float")
   expect_expr_both("cast(1,\"string\")", @ast.StrVal("1"), "cast string")
   expect_expr_both("cast(1,\"boolean\")", @ast.BoolVal(true), "cast boolean")

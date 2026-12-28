@@ -290,10 +290,16 @@ standard-dialect front end, which has two evaluation modes:
   violations surface compile-mode messages (`invalid operation: +
   (mismatched types int and string)`, `non-bool expression (type int)
   used as condition`).
+- `Engine::check_expr_checked(inst, src, ctx)` — **standard dialect,
+  Compile mode, check only**: the same parse/type/name checks as
+  `eval_expr_checked`, but never evaluates the expression. Use it at
+  publish time when runtime values (JSON shapes, base64 payloads, custom
+  callbacks) are not known yet.
 
-All three entries run on either engine (Walk or Vm) with identical
-results, and all honor `set_limits` budgets (the standard dialect
-applies `max_nodes` at parse time).
+All three evaluation entries run on either engine (Walk or Vm) with
+identical results, and all honor `set_limits` budgets (the standard
+dialect applies `max_nodes` at parse time). `check_expr_checked` is
+not an evaluation entry: it only parses and statically checks.
 
 Two builtins deliberately differ between the dialects, because both
 answers are right for their model:

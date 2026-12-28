@@ -66,6 +66,12 @@ not part of it). `let` bindings shadow context keys inside their scope.
   key, a registered function/transform/aggregate, or a `let` binding;
   anything else raises `unknown name <name>` (expr's wording). Add explicit
   keys (possibly nil) for names that may be absent.
+- `Engine::check_expr_checked` (Compile mode, check only): performs the
+  same parse, static type check, and name check as `eval_expr_checked`,
+  but does not evaluate and does not run constant folding. Expressions
+  whose only failures depend on runtime values — a JSONPath lookup on an
+  unknown shape, an invalid base64 payload, a custom callback — pass this
+  entry. Use it for publish-time validation when no real record exists.
 - `Engine::eval` (legacy Jexl dialect): JS semantics — missing keys are
   undefined, comparisons and drills behave like JavaScript.
 

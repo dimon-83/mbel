@@ -79,20 +79,15 @@ fn Engine::eval_ast_inner(
 }
 
 ///|
-/// Strict (Compile-mode) evaluation: parses, TYPE-CHECKS (stage 4.4.4
-/// phase-1 checker), and lowers before delegating to the configured
-/// engine — the expr-lang `Compile`-analogue of eval_expr, which stays
-/// Eval-mode. Type violations raise expr's compile-mode messages
-/// ("invalid operation: + (mismatched types int and string)").
-///
-/// Registered user functions take part in the check (P2): unknown call
-/// targets and calls whose argument count differs from the registered
-/// arity are compile-mode errors.
-pub fn Engine::eval_expr_checked(
+/// Parses, type-checks, lowers, and applies the Compile-mode env-name
+/// check without evaluating the expression. Shared by
+/// `check_expr_checked` and `eval_expr_checked` so both entries have
+/// exactly the same static contract.
+fn Engine::compile_checked(
   self : Engine,
   source : String,
   ctx : @ast.Value,
-) -> @ast.Value raise EngineError {
+) -> @ast.AstNode? raise EngineError {
   let node = self.guard_budget(fn() {
     @expr.compile_expr_checked_with_functions_limited(
       source,
@@ -108,8 +103,52 @@ pub fn Engine::eval_expr_checked(
       // Compile-mode env check: identifiers must resolve (ctx keys,
       // registered pools, or let bindings) — expr "unknown name".
       strict_names(n, ctx, self.grammar, [])
-      self.eval_ast(n, ctx)
+      Some(n)
     }
+    None => None
+  }
+}
+
+///|
+/// Strict (Compile-mode) check WITHOUT evaluation: parses, type-checks,
+/// lowers, and validates identifiers against `ctx`, exactly like
+/// `eval_expr_checked` — but never executes the expression and never
+/// runs constant folding. Runtime-only failures (a JSONPath lookup
+/// against a value whose shape is unknown at compile time, malformed
+/// base64, division by zero, missing dynamic keys, custom callbacks)
+/// therefore cannot reject the expression here.
+///
+/// Raises the same compile-mode errors as `eval_expr_checked` for
+/// syntax errors, statically-known type mismatches, unknown names,
+/// unknown calls, and user-function arity mismatches.
+pub fn Engine::check_expr_checked(
+  self : Engine,
+  source : String,
+  ctx : @ast.Value,
+) -> Unit raise EngineError {
+  match self.compile_checked(source, ctx) {
+    Some(_) => ()
+    None => raise EngineError::EngineErr("Cannot check an empty expression")
+  }
+}
+
+///|
+/// Strict (Compile-mode) evaluation: parses, TYPE-CHECKS (stage 4.4.4
+/// phase-1 checker), and lowers before delegating to the configured
+/// engine — the expr-lang `Compile`-analogue of eval_expr, which stays
+/// Eval-mode. Type violations raise expr's compile-mode messages
+/// ("invalid operation: + (mismatched types int and string)").
+///
+/// Registered user functions take part in the check (P2): unknown call
+/// targets and calls whose argument count differs from the registered
+/// arity are compile-mode errors.
+pub fn Engine::eval_expr_checked(
+  self : Engine,
+  source : String,
+  ctx : @ast.Value,
+) -> @ast.Value raise EngineError {
+  match self.compile_checked(source, ctx) {
+    Some(n) => self.eval_ast(n, ctx)
     None => raise EngineError::EngineErr("Cannot evaluate an empty expression")
   }
 }

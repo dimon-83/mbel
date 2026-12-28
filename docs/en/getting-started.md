@@ -99,13 +99,14 @@ let v = try {
 // @ast.StrVal("adult")
 ```
 
-Three evaluation entries exist (see [Environment](environment.md)):
+Three evaluation entries plus a check-only entry exist (see [Environment](environment.md)):
 
 | Entry | Dialect / mode | Behavior |
 |---|---|---|
 | `Engine::eval` | classic dialect (legacy) | JS dynamic semantics, locked by the compatibility corpus |
 | `Engine::eval_expr` | standard dialect, **Eval mode** | typed runtime semantics, no static checks |
 | `Engine::eval_expr_checked` | standard dialect, **Compile mode** | runs the static checker first (type errors, unknown names) |
+| `Engine::check_expr_checked` | standard dialect, **Compile mode, check only** | same static checks as `eval_expr_checked` without evaluating; runtime-dependent values cannot reject it |
 
 Naming: the **standard dialect** is the modern expression syntax with typed
 semantics (spec: the [language definition](language-definition.md)); the

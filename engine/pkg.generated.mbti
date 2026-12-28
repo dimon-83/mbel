@@ -39,6 +39,7 @@ pub fn Engine::add_transform(Self, String, (Array[@ast.Value]) -> @ast.Value rai
 pub fn Engine::add_transforms(Self, Array[(String, (Array[@ast.Value]) -> @ast.Value raise @evaluator.EvalError)]) -> Unit
 pub fn Engine::add_unary_op(Self, String, (@ast.Value) -> @ast.Value) -> Unit
 pub fn Engine::budget_stats(Self) -> Array[(String, Int32)]
+pub fn Engine::check_expr_checked(Self, String, @ast.Value) -> Unit raise EngineError
 pub fn Engine::clear_caches(Self) -> Unit
 pub fn Engine::compile(Self, String) -> Expression raise EngineError
 pub fn Engine::create_expression(Self, String) -> Expression

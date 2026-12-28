@@ -6,6 +6,15 @@ All notable changes to mbel are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Check-only Compile-mode entry.** `Engine::check_expr_checked(inst, source, ctx)`
+  runs the same parse, static type check, lowering, and strict name check
+  as `eval_expr_checked` without evaluating or constant-folding the
+  expression. Publish-time validation can now reject syntax/type/name
+  errors without a probe value having to satisfy runtime-only operations
+  such as concrete JSONPath lookups or base64 decoding.
+
 ## [0.6.0] - 2026-12-28
 
 ### Added

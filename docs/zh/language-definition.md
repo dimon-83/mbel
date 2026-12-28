@@ -5,6 +5,7 @@
 开头两点说明:
 
 - **模式。** 以下描述 `Engine::eval_expr`(Eval 模式——动态 env,类型化运行时)与 `Engine::eval_expr_checked`(Compile 模式——同语言加静态类型错误)。legacy Jexl 方言(`Engine::eval`)是另一套 JS 化语义。
+- **只检查。** `Engine::check_expr_checked` 执行 Compile 模式的解析/类型/名字检查,但不求值、不做常量折叠;仅依赖运行时值才发生的失败不在其契约内。
 - **值。** 运行时值为 `BoolVal`、`IntVal`(int64)、`NumVal`(float64)、`StrVal`、`ArrayVal`、`ObjectVal`、`NullVal`、`UndefVal`。上下文数据(JSON)产生浮点;**整数字面量与整数运算产生 int64**。只要操作数含 `IntVal`,即按类型化语义执行。
 
 ## 字面量
