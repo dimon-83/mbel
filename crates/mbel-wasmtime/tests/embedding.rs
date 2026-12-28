@@ -61,7 +61,7 @@ fn abi_version_hash_and_vendored_artifacts_are_locked() {
     let mbel = mbel();
     assert_eq!(mbel.abi_version(), 1);
     assert_eq!(mbel.engine_version(), env!("CARGO_PKG_VERSION"));
-    assert_eq!(mbel.engine_version(), "0.5.5");
+    assert_eq!(mbel.engine_version(), "0.6.0");
     assert_eq!(mbel.session_limit(), 16);
 
     let digest: String = Sha256::digest(wasm_bytes())
@@ -72,7 +72,7 @@ fn abi_version_hash_and_vendored_artifacts_are_locked() {
     assert_eq!(wasm_sha256(), WASM_SHA256);
     assert_eq!(
         WASM_SHA256,
-        "a0fc55f49fbeab1fc2f1dc1ddb6811d6cbce715f33e6928153941ed0f9078476"
+        "c80691668fcae42f881587b31557fbeeff894f0aa40c899268101e3e9bc18b68"
     );
 
     let manifest: Value = serde_json::from_str(manifest_json()).expect("valid manifest JSON");

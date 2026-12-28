@@ -11,7 +11,7 @@
 
 name = "dimon-83/mbel"
 
-version = "0.5.5"
+version = "0.6.0"
 
 readme = "README.mbt.md"
 

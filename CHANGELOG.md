@@ -6,6 +6,8 @@ All notable changes to mbel are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-28
+
 ### Added
 
 - **eKuiper-compatible pure builtins.** The builtin pool now includes the
