@@ -38,6 +38,16 @@ All notable changes to mbel are documented here. The format follows
   the JS host artifact, ABI/hash gates, and CI coverage. The existing
   `tools/bindings/rust-wasmtime` example now consumes the crate.
 
+### Documentation
+
+- **Single-Vm engine migration plan.** `docs/proposals/0004-single-vm-engine.md`
+  records the decision to converge on the bytecode Vm and retire Walk:
+  benchmark/memory evidence, the compatibility window for
+  `EngineMode`/`set_engine` and the wasm `"walk"` alias, and the phased
+  work (lock baseline, make Vm self-contained for manual-eval operators,
+  add bounded compile caching, flip the default, then delete Walk and its
+  parity matrix).
+
 ## [0.5.5] - 2026-12-06
 
 ### Fixed
