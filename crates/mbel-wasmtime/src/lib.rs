@@ -71,7 +71,7 @@ pub const CRATE_VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const SUPPORTED_ABI_VERSION: u32 = 1;
 
 /// SHA-256 of the embedded `mbel-cabi.wasm`. Update together with the wasm.
-pub const WASM_SHA256: &str = "c80691668fcae42f881587b31557fbeeff894f0aa40c899268101e3e9bc18b68";
+pub const WASM_SHA256: &str = "b832baa8cd14da27d9fca989fc0b86a5eadd53358325b4baad1130b212c942af";
 
 const WASM_BYTES: &[u8] = include_bytes!("../wasm/mbel-cabi.wasm");
 const MANIFEST_JSON: &str = include_str!("../wasm/mbel.abi.json");

@@ -6,6 +6,8 @@ All notable changes to mbel are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-28
+
 ### Added
 
 - **Check-only Compile-mode entry.** `Engine::check_expr_checked(inst, source, ctx)`
@@ -14,6 +16,13 @@ All notable changes to mbel are documented here. The format follows
   expression. Publish-time validation can now reject syntax/type/name
   errors without a probe value having to satisfy runtime-only operations
   such as concrete JSONPath lookups or base64 decoding.
+
+### Documentation
+
+- Clarified the eKuiper-compatibility contract for `cast` (fractional
+  strings go through Go `ParseInt` and are rejected; numeric floats
+  truncate), `date_diff` (nanoseconds, not days), and `day_of_week`
+  (0-based via Go `time.Weekday`, despite eKuiper's prose saying Sunday=1).
 
 ## [0.6.0] - 2026-12-28
 
