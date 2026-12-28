@@ -379,6 +379,27 @@ fn grammar_regex_match(
 }
 
 ///|
+/// Compiles an RE2 pattern into a core regex, translating the RE2 syntax
+/// first and reporting failures with the same `invalid regex:` wording
+/// the `matches` operator uses. Exposed for the eKuiper-compatible
+/// regexp_* builtins in the builtin package.
+pub fn compile_re2_pattern(pattern : String) -> @string.Regex raise EvalError {
+  match translate_re2_pattern(pattern) {
+    Err(detail) =>
+      raise EvalError::EvalErr(
+        "invalid regex: " + pattern + " (" + detail + ")",
+      )
+    Ok(translated) =>
+      @string.Regex::Regex(translated) catch {
+        e =>
+          raise EvalError::EvalErr(
+            "invalid regex: " + pattern + " (" + e.to_string() + ")",
+          )
+      }
+  }
+}
+
+///|
 /// JS `+`: string concatenation when either operand is a string,
 /// otherwise numeric addition.
 

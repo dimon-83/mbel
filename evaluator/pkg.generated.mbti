@@ -17,6 +17,8 @@ pub fn compile_program(@ast.AstNode, Grammar) -> Program raise EvalError
 
 pub fn compile_program_with_locals(@ast.AstNode, Grammar, Array[String]) -> Program raise EvalError
 
+pub fn compile_re2_pattern(String) -> @string.Regex raise EvalError
+
 pub fn constant_fold(@ast.AstNode) -> @ast.AstNode
 
 pub fn default_grammar() -> Grammar

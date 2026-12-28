@@ -11,6 +11,8 @@ pub fn all_ints(Array[@ast.Value]) -> Bool
 
 pub fn decode64(String) -> String raise @evaluator.EvalError
 
+pub fn decode64_bytes(String) -> Bytes raise @evaluator.EvalError
+
 pub fn encode64(String) -> String
 
 pub fn encode64_bytes(Bytes) -> String

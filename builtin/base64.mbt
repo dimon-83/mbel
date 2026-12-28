@@ -113,8 +113,8 @@ pub fn encode64_bytes(data : Bytes) -> String {
 }
 
 ///|
-/// Standard base64 decode. Invalid input raises EvalError.
-pub fn decode64(s : String) -> String raise @evaluator.EvalError {
+/// Standard base64 decode to raw bytes. Invalid input raises EvalError.
+pub fn decode64_bytes(s : String) -> Bytes raise @evaluator.EvalError {
   let chars = s.to_array()
   let n = chars.length()
   if n % 4 != 0 {
@@ -150,7 +150,13 @@ pub fn decode64(s : String) -> String raise @evaluator.EvalError {
     }
     i += 4
   }
-  utf8_decode(Bytes::from_array(buf))
+  Bytes::from_array(buf)
+}
+
+///|
+/// Standard base64 decode. Invalid input raises EvalError.
+pub fn decode64(s : String) -> String raise @evaluator.EvalError {
+  utf8_decode(decode64_bytes(s))
 }
 
 ///|

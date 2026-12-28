@@ -343,6 +343,17 @@ string`, `len first last get take keys values reverse uniq concat
 flatten sort`, `int float string type toJSON fromJSON toBase64
 fromBase64 toPairs fromPairs`, `bitand bitor bitxor bitnand bitnot
 bitshl bitshr bitushr`, plus minimal `now duration date timezone`.
+On top of the expr surface, the pure subset of eKuiper's SQL builtins is
+available: math (`log pow sign conv …`), strings and regexes
+(`indexof substring regexp_replace format …`), arrays/objects
+(`array_* object_* sequence …`), datetime (`format_time date_calc
+day_of_year …`), hashing (`md5 sha1 sha256 sha384 sha512 crc32`), JSON
+Path (`json_path_query*`), and conversion/codec helpers (`cast encode
+decode compress decompress trunc …`). Same-name expr builtins keep
+their expr semantics (`repeat` stays string repeat; the eKuiper array
+form is `array_repeat`), and the documented cuts (stateful aggregates,
+clock/context functions, `convert_tz`, `zstd`) live in
+[docs/eKuiper-functions.md](docs/eKuiper-functions.md).
 Three standard-dialect operators work too: `??` (nil coalescing), `..` (range:
 `1..3 == [1,2,3]`), and `matches`. Constant subtrees are folded at
 compile time (constant folding).

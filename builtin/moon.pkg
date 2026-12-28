@@ -6,7 +6,19 @@
 import {
   "dimon-83/mbel/ast",
   "dimon-83/mbel/evaluator",
+  "moonbitlang/core/compress/flate",
+  "moonbitlang/core/compress/gzip",
+  "moonbitlang/core/compress/zlib",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
+  "moonbitlang/core/math",
   "moonbitlang/core/string",
 }
+
+options(
+  "allow-experimental-packages": [
+    "moonbitlang/core/compress/flate",
+    "moonbitlang/core/compress/gzip",
+    "moonbitlang/core/compress/zlib",
+  ],
+)

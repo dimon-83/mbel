@@ -17,7 +17,15 @@ pub fn functions() -> Array[(String, @evaluator.FnA)] {
   collection_functions() +
   conversion_functions() +
   bitwise_functions() +
-  time_functions()
+  time_functions() +
+  ekuiper_math_functions() +
+  ekuiper_string_functions() +
+  ekuiper_array_functions() +
+  ekuiper_object_functions() +
+  ekuiper_time_functions() +
+  ekuiper_hash_functions() +
+  ekuiper_json_functions() +
+  ekuiper_misc_functions()
 }
 
 ///|
@@ -43,7 +51,16 @@ fn math_functions() -> Array[(String, @evaluator.FnA)] {
     ),
     (
       "round",
-      fn(args) { @ast.NumVal(go_round(num(arg(args, 0, "round"), "round"))) },
+      fn(args) {
+        let x = num(arg(args, 0, "round"), "round")
+        if args.length() > 1 {
+          let precision = ek_int(ek_arg(args, 1, "round"), "round")
+          let factor = @math.pow(10.0, precision.to_double())
+          @ast.NumVal(go_round(x * factor) / factor)
+        } else {
+          @ast.NumVal(go_round(x))
+        }
+      },
     ),
     (
       "max",
@@ -515,6 +532,25 @@ fn collection_functions() -> Array[(String, @evaluator.FnA)] {
     (
       "concat",
       fn(args) {
+        if args.length() == 0 {
+          return @ast.ArrayVal([])
+        }
+        let mut all_arrays = true
+        for a in args {
+          match a {
+            @ast.ArrayVal(_) => ()
+            _ => all_arrays = false
+          }
+        }
+        if !all_arrays {
+          // eKuiper's concat stringifies each argument. Array-only calls
+          // keep expr's array concatenation semantics.
+          let out = StringBuilder::new()
+          for a in args {
+            out.write_string(ek_to_string(a))
+          }
+          return @ast.StrVal(out.to_string())
+        }
         let out : Array[@ast.Value] = []
         for a in args {
           match a {
