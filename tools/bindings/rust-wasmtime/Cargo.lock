@@ -678,7 +678,15 @@ dependencies = [
 name = "mbel-cabi-example"
 version = "0.1.0"
 dependencies = [
- "anyhow",
+ "mbel-wasmtime",
+]
+
+[[package]]
+name = "mbel-wasmtime"
+version = "0.5.5"
+dependencies = [
+ "serde_json",
+ "sha2",
  "wasmtime",
 ]
 

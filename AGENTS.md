@@ -308,7 +308,15 @@ You can browse and install extra skills here:
      commit. The ABI manifest carries that same version: bump
      `engineVersion` in `playground/mbel.abi.json`, regenerate with
      `python3 tools/gen_abi_mbt.py`, rebuild both wasm artifacts, and
-     confirm `node tools/check_abi.mjs` plus `--cabi` still pass.
+     confirm `node tools/check_abi.mjs` plus `--cabi` still pass. Sync the
+     Rust crate when its vendored artifact changes: copy
+     `playground/mbel-cabi.wasm` and `playground/mbel.abi.json` into
+     `crates/mbel-wasmtime/wasm/`, bump the crate version in
+     `crates/mbel-wasmtime/Cargo.toml` and `WASM_SHA256` in
+     `crates/mbel-wasmtime/src/lib.rs`, regenerate
+     `crates/mbel-wasmtime/tests/fixtures/parity.json` with
+     `node tools/gen_rust_parity_cases.mjs`, and run
+     `cargo test --locked --manifest-path crates/mbel-wasmtime/Cargo.toml`.
   3. `moon package` and inspect the publish zip.
   4. Annotated tag `v<version>` on the bump commit, pushed to the remote.
   5. GitHub Release for that tag (`gh release create v<version> --notes-file

@@ -5,8 +5,7 @@ edition = "2021"
 publish = false
 
 [dependencies]
-anyhow = "1"
-wasmtime = "24"
+mbel-wasmtime = { path = "../../../crates/mbel-wasmtime" }
 
 [profile.release]
 opt-level = "z"

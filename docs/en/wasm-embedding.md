@@ -25,8 +25,9 @@ describe_session(handle)  configure_session(handle, limits)  release_session(han
 describe_functions(funcs)  dump_ast(source)  disassemble(source, env)
 ```
 
-All return JSON (a bare JSON value for successful expression evaluation,
-otherwise an object). Every failure is the envelope
+Evaluation, session and introspection exports return JSON (a bare JSON value
+for successful expression evaluation, otherwise an object); `dump_ast` and
+`disassemble` return plain text on success. Every failure is the envelope
 
 ```json
 {"$error":"message","$code":"CHECK_TYPE","$pos":{"line":1,"col":3}}
@@ -78,6 +79,19 @@ Full layout contract: `playground/mbel-cabi.md`. The essentials:
 
 Runnable examples for three hosts live in `tools/bindings/` (Node,
 Python + wasmtime, Rust + wasmtime).
+
+### Rust: `crates/mbel-wasmtime`
+
+The reusable Rust crate embeds `playground/mbel-cabi.wasm` and its manifest,
+checks the pinned wasm SHA-256 / `engineVersion` / ABI version at startup,
+compiles once with wasmtime, and hands each worker its own `Evaluator`
+(`Store`, instance and scratch region). It handles UTF-16 code-unit lengths,
+per-call input rewrite, immediate output copy and scratch growth; keeps JSON
+inputs/outputs raw; maps MBEL `$code`/`$pos`, wasmtime traps and protocol
+errors; supports `Limits`, optional wasmtime-fuel hard timeouts (poisoning
+the evaluator on exhaustion), and LRU-bounded sessions. The downstream
+example is `tools/bindings/rust-wasmtime`; see the crate README for the API,
+memory contract and release-sync checklist.
 
 ## Versioning and compatibility policy
 

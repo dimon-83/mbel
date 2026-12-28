@@ -24,8 +24,9 @@ describe_session(handle)  configure_session(handle, limits)  release_session(han
 describe_functions(funcs)  dump_ast(source)  disassemble(source, env)
 ```
 
-全部返回 JSON（表达式求值成功时是裸 JSON 值，其余是对象）。所有失败
-都走错误信封：
+求值、session 与自省导出的成功结果都是 JSON（表达式求值成功时是裸
+JSON 值，其余是对象）；`dump_ast` 与 `disassemble` 成功时返回纯文本。
+所有失败都走错误信封：
 
 ```json
 {"$error":"message","$code":"CHECK_TYPE","$pos":{"line":1,"col":3}}
@@ -74,6 +75,18 @@ const out = JSON.parse(instance.exports.eval_expr("1 + 2", "{}", "walk"));
 
 三个宿主的可运行示例在 `tools/bindings/`（Node、Python + wasmtime、
 Rust + wasmtime）。
+
+### Rust：`crates/mbel-wasmtime`
+
+可复用的 Rust crate 内嵌 `playground/mbel-cabi.wasm` 及其 manifest，启动时
+校验 wasm SHA-256 / `engineVersion` / ABI 版本，用 wasmtime 编译一次，并为
+每个 worker 提供独立的 `Evaluator`（`Store`、实例与 scratch 区）。它处理
+UTF-16 码元长度、每次调用前重写输入、返回后立即拷出结果以及 scratch 扩容；
+JSON 输入输出保持原样；把 MBEL `$code`/`$pos`、wasmtime trap 与协议错误
+映射为枚举错误；支持 `Limits`、可选的 wasmtime fuel 硬超时（耗尽后该
+evaluator 失效）以及按 manifest `sessionLimit` 做 LRU 的 session。下游示例
+在 `tools/bindings/rust-wasmtime`；API、内存契约与发版同步清单见 crate
+README。
 
 ## 版本与兼容性策略
 

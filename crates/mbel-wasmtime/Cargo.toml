@@ -1,0 +1,18 @@
+[package]
+name = "mbel-wasmtime"
+version = "0.5.5"
+edition = "2021"
+license = "Apache-2.0"
+description = "Embed the MBEL expression engine in Rust through its portable C-ABI wasm artifact"
+repository = "https://github.com/dimon-83/mbel"
+readme = "README.md"
+keywords = ["mbel", "expression", "wasm", "wasmtime"]
+include = ["src/**", "wasm/**", "tests/**", "README.md", "Cargo.toml"]
+
+[dependencies]
+# Pinned majors; Cargo.lock locks the exact wasmtime patch for reproducible builds.
+wasmtime = "24"
+# arbitrary_precision keeps envelope/result inspection away from f64 so raw
+# result strings can be handed back untouched.
+serde_json = { version = "1", features = ["arbitrary_precision"] }
+sha2 = "0.10"

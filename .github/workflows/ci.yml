@@ -93,6 +93,34 @@ jobs:
           cp _build/wasm/release/build/playground/web/web.wasm playground/mbel-cabi.wasm
           node tools/check_abi.mjs --cabi
 
+  rust:
+    runs-on: ubuntu-latest
+    name: rust bindings
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      # The fixture is raw output of the JS host artifact; a stale fixture
+      # must not hide a Rust/JS parity drift.
+      - name: Verify JS-host parity fixture is current
+        run: node tools/gen_rust_parity_cases.mjs --check
+
+      # Unit + integration + doc tests: ABI/hash/version lock, vendored
+      # artifact sync, UTF-16/emoji, limits, fuel timeout, sessions/LRU,
+      # scratch reuse/growth, and the 31-case JS-host parity corpus.
+      - name: Test reusable mbel-wasmtime crate
+        run: cargo test --locked --manifest-path crates/mbel-wasmtime/Cargo.toml
+
+      - name: Run downstream Rust embedding example
+        run: cargo run --release --locked --manifest-path tools/bindings/rust-wasmtime/Cargo.toml
+
   notices:
     runs-on: ubuntu-latest
     name: third-party notices

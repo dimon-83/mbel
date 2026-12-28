@@ -4,6 +4,22 @@ All notable changes to mbel are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); versioning is SemVer
 (see AGENTS.md "Version management and releases").
 
+## [Unreleased]
+
+### Added
+
+- **Reusable Rust crate `mbel-wasmtime`.** `crates/mbel-wasmtime` embeds the
+  portable C-ABI wasm (`wasm/mbel-cabi.wasm`) and ABI manifest with
+  `include_bytes!`/`include_str!`, compiles once with wasmtime, and gives
+  each worker a `Store`/instance/scratch region with UTF-16 code-unit
+  lengths, per-call input rewrite and immediate output copy, automatic
+  scratch growth, raw JSON pass-through, MBEL `$code`/`$pos` error mapping,
+  `Limits`, optional fuel timeout with poison semantics, and LRU-bounded
+  sessions. Crate version, `engineVersion`, wasm SHA-256 and manifest are
+  cross-checked at startup. Includes a 31-case parity fixture generated from
+  the JS host artifact, ABI/hash gates, and CI coverage. The existing
+  `tools/bindings/rust-wasmtime` example now consumes the crate.
+
 ## [0.5.5] - 2026-12-06
 
 ### Fixed

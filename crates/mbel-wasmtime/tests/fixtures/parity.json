@@ -1,0 +1,314 @@
+{
+  "description": "Raw JS-host outputs for Rust crate parity: playground/mbel.wasm (wasm-gc + js-string) under Node 24.",
+  "generatedBy": "tools/gen_rust_parity_cases.mjs",
+  "engineVersion": "0.5.5",
+  "cases": [
+    {
+      "id": "eval-int-walk",
+      "function": "eval_expr",
+      "args": [
+        "1 + 2",
+        "{}",
+        "walk"
+      ],
+      "output": "3"
+    },
+    {
+      "id": "eval-int-vm",
+      "function": "eval_expr",
+      "args": [
+        "1 + 2",
+        "{}",
+        "vm"
+      ],
+      "output": "3"
+    },
+    {
+      "id": "eval-float-division",
+      "function": "eval_expr",
+      "args": [
+        "1 / 2",
+        "{}",
+        "walk"
+      ],
+      "output": "0.5"
+    },
+    {
+      "id": "eval-type-int",
+      "function": "eval_expr",
+      "args": [
+        "type(1)",
+        "{}",
+        "walk"
+      ],
+      "output": "\"int\""
+    },
+    {
+      "id": "eval-type-float",
+      "function": "eval_expr",
+      "args": [
+        "type(1.0)",
+        "{}",
+        "walk"
+      ],
+      "output": "\"float\""
+    },
+    {
+      "id": "eval-unicode-literal",
+      "function": "eval_expr",
+      "args": [
+        "\"a😀\"",
+        "{}",
+        "walk"
+      ],
+      "output": "\"a😀\""
+    },
+    {
+      "id": "eval-unicode-env-equality",
+      "function": "eval_expr",
+      "args": [
+        "s == \"a😀\"",
+        "{\"s\":\"a😀\"}",
+        "walk"
+      ],
+      "output": "true"
+    },
+    {
+      "id": "eval-unicode-env-roundtrip",
+      "function": "eval_expr",
+      "args": [
+        "s",
+        "{\"s\":\"😀中a\"}",
+        "walk"
+      ],
+      "output": "\"😀中a\""
+    },
+    {
+      "id": "eval-unicode-env-length",
+      "function": "eval_expr",
+      "args": [
+        "len(s)",
+        "{\"s\":\"a😀\"}",
+        "walk"
+      ],
+      "output": "2"
+    },
+    {
+      "id": "eval-array-vm",
+      "function": "eval_expr",
+      "args": [
+        "x",
+        "{\"x\":[1,2,3]}",
+        "vm"
+      ],
+      "output": "[1,2,3]"
+    },
+    {
+      "id": "eval-object-walk",
+      "function": "eval_expr",
+      "args": [
+        "x",
+        "{\"x\":{\"a\":1,\"b\":\"z\"}}",
+        "walk"
+      ],
+      "output": "{\"a\":1,\"b\":\"z\"}"
+    },
+    {
+      "id": "eval-runtime-type-error",
+      "function": "eval_expr",
+      "args": [
+        "1 + \"a\"",
+        "{}",
+        "walk"
+      ],
+      "output": "{\"$error\":\"invalid operation: int + string\",\"$code\":\"RUNTIME_TYPE\"}"
+    },
+    {
+      "id": "eval-parse-syntax-error",
+      "function": "eval_expr",
+      "args": [
+        "1 +",
+        "{}",
+        "walk"
+      ],
+      "output": "{\"$error\":\"parse error at 1:4: unexpected end of expression\",\"$code\":\"PARSE_SYNTAX\",\"$pos\":{\"line\":1,\"col\":4}}"
+    },
+    {
+      "id": "eval-env-json-error",
+      "function": "eval_expr",
+      "args": [
+        "1",
+        "{bad",
+        "walk"
+      ],
+      "output": "{\"$error\":\"env is not valid JSON\",\"$code\":\"ENV_JSON\"}"
+    },
+    {
+      "id": "checked-type-error",
+      "function": "eval_checked",
+      "args": [
+        "1 + \"a\"",
+        "{}",
+        "walk"
+      ],
+      "output": "{\"$error\":\"invalid operation: + (mismatched types int and string) (1:3)\\n | 1 + \\\"a\\\"\\n | ..^\",\"$code\":\"CHECK_TYPE\",\"$pos\":{\"line\":1,\"col\":3}}"
+    },
+    {
+      "id": "checked-unknown-name",
+      "function": "eval_checked",
+      "args": [
+        "x + 1",
+        "{}",
+        "walk"
+      ],
+      "output": "{\"$error\":\"unknown name x\",\"$code\":\"CHECK_UNKNOWN_NAME\"}"
+    },
+    {
+      "id": "checked-ok-vm",
+      "function": "eval_checked",
+      "args": [
+        "1 + 2",
+        "{}",
+        "vm"
+      ],
+      "output": "3"
+    },
+    {
+      "id": "jexl-walk",
+      "function": "eval_jexl",
+      "args": [
+        "1 + 2",
+        "{}",
+        "walk"
+      ],
+      "output": "3"
+    },
+    {
+      "id": "jexl-vm",
+      "function": "eval_jexl",
+      "args": [
+        "1 + 2",
+        "{}",
+        "vm"
+      ],
+      "output": "3"
+    },
+    {
+      "id": "limits-steps",
+      "function": "eval_with_limits",
+      "args": [
+        "[1,2,3,4,5] | map(# * 2)",
+        "{}",
+        "walk",
+        "{\"maxSteps\":1}"
+      ],
+      "output": "{\"$error\":\"memory budget exceeded\",\"$code\":\"RUNTIME_BUDGET\"}"
+    },
+    {
+      "id": "limits-nodes",
+      "function": "eval_with_limits",
+      "args": [
+        "1 + 2",
+        "{}",
+        "walk",
+        "{\"maxNodes\":1}"
+      ],
+      "output": "{\"$error\":\"parse error at 1:1: expression is too large (more than 1 nodes)\",\"$code\":\"PARSE_TOO_LARGE\",\"$pos\":{\"line\":1,\"col\":1}}"
+    },
+    {
+      "id": "limits-raise-rejected",
+      "function": "eval_with_limits",
+      "args": [
+        "1 + 2",
+        "{}",
+        "walk",
+        "{\"maxSteps\":1000001}"
+      ],
+      "output": "{\"$error\":\"limits: maxSteps 1000001 exceeds the compiled default 1000000; set allowRaise: true to raise it\",\"$code\":\"LIMITS_INVALID\"}"
+    },
+    {
+      "id": "limits-raise-allowed",
+      "function": "eval_with_limits",
+      "args": [
+        "1 + 2",
+        "{}",
+        "walk",
+        "{\"maxSteps\":1000001,\"allowRaise\":true}"
+      ],
+      "output": "3"
+    },
+    {
+      "id": "describe-functions",
+      "function": "describe_functions",
+      "args": [
+        "{\"version\":1,\"functions\":[{\"name\":\"fee\",\"params\":[\"amount\"],\"body\":\"amount * 2 + 1\"}]}"
+      ],
+      "output": "[{\"name\":\"fee\",\"params\":[\"amount\"],\"description\":\"\"}]"
+    },
+    {
+      "id": "functions-checked-walk",
+      "function": "eval_with_functions",
+      "args": [
+        "fee(amount)",
+        "{\"amount\":20}",
+        "{\"version\":1,\"functions\":[{\"name\":\"fee\",\"params\":[\"amount\"],\"body\":\"amount * 2 + 1\"}]}",
+        "checked",
+        "walk"
+      ],
+      "output": "41"
+    },
+    {
+      "id": "functions-eval-vm",
+      "function": "eval_with_functions",
+      "args": [
+        "fee(21)",
+        "{}",
+        "{\"version\":1,\"functions\":[{\"name\":\"fee\",\"params\":[\"amount\"],\"body\":\"amount * 2 + 1\"}]}",
+        "eval",
+        "vm"
+      ],
+      "output": "43"
+    },
+    {
+      "id": "functions-unknown-checked",
+      "function": "eval_with_functions",
+      "args": [
+        "nope(1)",
+        "{}",
+        "{\"version\":1,\"functions\":[{\"name\":\"fee\",\"params\":[\"amount\"],\"body\":\"amount * 2 + 1\"}]}",
+        "checked",
+        "walk"
+      ],
+      "output": "{\"$error\":\"unknown function nope (1:1)\\n | nope(1)\\n | ^\",\"$code\":\"CHECK_UNKNOWN_FUNCTION\",\"$pos\":{\"line\":1,\"col\":1}}"
+    },
+    {
+      "id": "describe-abi",
+      "function": "describe_abi",
+      "args": [],
+      "output": "{\"abiVersion\":1,\"engineVersion\":\"0.5.5\",\"functionsFileVersion\":1,\"artifacts\":[{\"file\":\"playground/mbel.wasm\",\"target\":\"wasm-gc\",\"callingConvention\":\"js-string\",\"hostRequirements\":{\"needsGcProposal\":true,\"needsJsStringBuiltins\":true,\"importedStringConstants\":\"_\",\"imports\":[\"__moonbit_time_unstable.now\"],\"minNode\":24,\"browsers\":{\"chrome\":130,\"edge\":130,\"firefox\":134,\"safari\":\"18.4\"}}},{\"file\":\"playground/mbel-cabi.wasm\",\"target\":\"wasm\",\"callingConvention\":\"mbel-cabi\",\"hostRequirements\":{\"needsGcProposal\":false,\"needsJsStringBuiltins\":false,\"importedStringConstants\":null,\"imports\":[\"wasi_snapshot_preview1.fd_write\",\"__moonbit_time_unstable.now\"],\"minNode\":16,\"browsers\":\"any MVP host\"}}],\"exports\":[{\"name\":\"abi_layout\",\"kind\":\"function\",\"params\":[],\"returns\":\"json\"},{\"name\":\"configure_session\",\"kind\":\"function\",\"params\":[\"handle\",\"limits_json\"],\"returns\":\"json\"},{\"name\":\"create_session\",\"kind\":\"function\",\"params\":[\"funcs_json\",\"mode\",\"engine\",\"defaults_json\"],\"returns\":\"json\"},{\"name\":\"describe_abi\",\"kind\":\"function\",\"params\":[],\"returns\":\"json\"},{\"name\":\"describe_functions\",\"kind\":\"function\",\"params\":[\"funcs_json\"],\"returns\":\"json\"},{\"name\":\"describe_session\",\"kind\":\"function\",\"params\":[\"handle\"],\"returns\":\"json\"},{\"name\":\"disassemble\",\"kind\":\"function\",\"params\":[\"source\",\"env\"],\"returns\":\"json\"},{\"name\":\"dump_ast\",\"kind\":\"function\",\"params\":[\"source\"],\"returns\":\"json\"},{\"name\":\"eval_checked\",\"kind\":\"function\",\"params\":[\"expr\",\"env\",\"engine\"],\"returns\":\"json\"},{\"name\":\"eval_expr\",\"kind\":\"function\",\"params\":[\"expr\",\"env\",\"engine\"],\"returns\":\"json\"},{\"name\":\"eval_jexl\",\"kind\":\"function\",\"params\":[\"expr\",\"env\",\"engine\"],\"returns\":\"json\"},{\"name\":\"eval_session\",\"kind\":\"function\",\"params\":[\"handle\",\"expr\",\"env\"],\"returns\":\"json\"},{\"name\":\"eval_with_functions\",\"kind\":\"function\",\"params\":[\"code\",\"env\",\"funcs_json\",\"mode\",\"engine\"],\"returns\":\"json\"},{\"name\":\"eval_with_limits\",\"kind\":\"function\",\"params\":[\"expr\",\"env\",\"engine\",\"limits_json\"],\"returns\":\"json\"},{\"name\":\"release_session\",\"kind\":\"function\",\"params\":[\"handle\"],\"returns\":\"json\"},{\"name\":\"_start\",\"kind\":\"function\",\"abi\":false}],\"errorEnvelope\":{\"message\":\"$error\",\"code\":\"$code\",\"position\":\"$pos\"},\"errorCodes\":[\"ENV_JSON\",\"FUNCS_JSON\",\"FUNCS_VERSION\",\"FUNCS_INVALID\",\"MODE_UNKNOWN\",\"ENGINE_UNKNOWN\",\"HANDLE_UNKNOWN\",\"HANDLE_LIMIT\",\"LIMITS_INVALID\",\"PARSE_SYNTAX\",\"PARSE_EMPTY\",\"PARSE_TOO_LARGE\",\"PARSE_TOO_DEEP\",\"CHECK_TYPE\",\"CHECK_UNKNOWN_NAME\",\"CHECK_UNKNOWN_FUNCTION\",\"CHECK_ARITY\",\"CHECK_FUNC_BODY\",\"RUNTIME_TYPE\",\"RUNTIME_UNKNOWN_CALL\",\"RUNTIME_RECURSION\",\"RUNTIME_BUDGET\",\"INTERNAL\"],\"limits\":{\"maxNodes\":10000,\"maxDepth\":10000,\"maxSteps\":1000000,\"userfnDepth\":256},\"sessionLimit\":16}"
+    },
+    {
+      "id": "abi-layout",
+      "function": "abi_layout",
+      "args": [],
+      "output": "{\"stringEncoding\":\"utf16le\",\"lengthPrefix\":\"u32\",\"headerOffset\":-4,\"terminator\":2}"
+    },
+    {
+      "id": "dump-ast",
+      "function": "dump_ast",
+      "args": [
+        "1 + 2"
+      ],
+      "output": "bin(+,int:1,int:2)"
+    },
+    {
+      "id": "disassemble",
+      "function": "disassemble",
+      "args": [
+        "1 + 2",
+        "{}"
+      ],
+      "output": "0  CONST 0  ; 3\n"
+    }
+  ]
+}
