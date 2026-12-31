@@ -333,3 +333,190 @@ Err 分支比对)与稳定性场景 3/4 双重锁定。三目标(native/wasm-gc/
     moon bench --target js -p engine_test       # js(V8 JIT via node)
     moon bench -p engine_test                   # wasm-gc(moonrun)
     moon test --target native                   # 全量 184 回归(默认 wasm-gc)
+
+### 7.3 标准方言编译一次复用:compile_expr / compile_expr_checked(2026-12-31,0.6.1 后)
+
+背景:下游 `mbel-record` 每条 record 带 60 根 K 线数组
+(`payload.closes/highs/lows/vols`),表达式含 `let` 与切片,例如
+`let n = 60; sum(payload.closes[:n], #) / n`。此前只能用
+`Engine::eval_expr` 每条 record parse+lower+fold+eval,或退回 classic
+`Engine::compile`(Jexl 旧方言):后者预编译后热路径便宜,但不接受
+`let`/切片(`Engine::compile(inst, "let n = 2; nums[:n]")` 报
+`Invalid expression token: =`),而 `check_expr_checked` 却接受同一源码——
+检查/运行方言错配。本小节实测新增的 `Engine::compile_expr(source)`
+(Eval 模式)与 `Engine::compile_expr_checked(source, ctx)`(Compile 模式,
+静态类型+名字检查一次)返回的可复用 `Expression`:编译一次,后续
+`Expression::eval(ctx)` 复用已解析/折叠 AST;Vm 下首次 eval 编译字节码后
+缓存(`Expression::program`)。`eval_expr`/`eval_expr_checked` 现委托同一
+路径,所以 A 组与 C/D 组是同一 front end。
+
+**表达式与 ctx**(bench 位于 `engine_test/bench_test.mbt` 末尾新增段):
+
+| 标签 | 表达式 | 说明 |
+|---|---|---|
+| S1 | `let n = 60; sum(payload.closes[:n], #) / n` | let+切片均值(A1/C1/D1 及 Vm 对应项) |
+| S2 | `let n = 20; let c = payload.closes[:n]; let h = payload.highs[:n]; let l = payload.lows[:n]; (sum(c, #) + sum(h, #) + sum(l, #)) / (3 * n)` | 20 根 rolling 典型价均值,多级投影 |
+| B1 | `payload.close / payload.high` | classic 预编译标量对照 |
+| B2 | `(sum(payload.closes, #) + sum(payload.highs, #) + sum(payload.lows, #)) / 180` | classic 无 let/切片,只能全量 60 槽 |
+| C3 | `payload.close / payload.high` | B1 的标准方言等价式(compile_expr) |
+
+ctx 为真实 record 形状:`{code, payload:{open,close,high,low,
+closes[60],highs[60],lows[60],vols[60]}}`,数组元素均为 `NumVal`;预构建一次
+复用,只计表达式成本。`test "bench record expressions evaluate to
+expected values (walk+vm)"` 断言 S1/S2/B1/B2 经 `eval_expr`、
+`compile_expr`、`compile_expr_checked`、classic `compile` 在 Walk 与 Vm
+下均得到预期数值(105.3125、104.74583333333334、0.9852216748768473、
+105.39583333333333)。
+
+bench 标签/索引(`moon bench -p engine_test -f bench_test.mbt -i 21-45`;
+索引 25 是上述普通验证 test,bench 时跳过):
+
+| 组 | bench 名(前缀均为 `bench record `) | 索引 |
+|---|---|---|
+| A(Walk) | `A1 eval_expr let+slice (parse+eval per record)`、`A2 eval_expr rolling let+slice (parse+eval per record)` | 21–22 |
+| B(Walk) | `B1 classic compile scalar ratio (precompiled)`、`B2 classic compile rolling full-60 (precompiled)` | 23–24 |
+| C(Walk) | `C1 compile_expr let+slice (precompiled)`、`C2 compile_expr rolling (precompiled)`、`C3 compile_expr scalar ratio (precompiled)` | 26–27、30 |
+| D(Walk) | `D1 compile_expr_checked let+slice (precompiled)`、`D2 compile_expr_checked rolling (precompiled)` | 28–29 |
+| E(Walk) | `E1 compile_expr only (compile cost per call)`、`E2 compile_expr_checked only (compile cost per call)`、`E3 compile_expr rolling only (compile cost per call)`、`E4 compile_expr_checked rolling only (compile cost per call)` | 31–34 |
+| A–E(Vm) | 同名加 `-vm` 后缀:`A1-vm`/`C1-vm`/`D1-vm`/`E1-vm`/`E2-vm`、`A2-vm`/`C2-vm`/`D2-vm`/`E3-vm`/`E4-vm` | 35–44 |
+
+A 组为逐记录 `eval_expr`;B 组为 classic `compile` 预编译后反复
+`Expression::eval`;C/D 组与 A 同表达式,分别经 `compile_expr` 与
+`compile_expr_checked` 预编译;E1–E4 只编译不求值(Walk),
+`E*-vm` 为 compile+首次 eval(含 Vm 字节码编译)的一次性成本。Walk 为
+`bench_inst(false)`(默认引擎),Vm 为 `bench_inst(true)`。每项 `10×N` runs,
+mean ± σ;三口径同机顺序采集(native → wasm-gc → js),采集时同机有其他
+teammate 的 `moon test`,σ 与 range 见各表;最终三次运行期间 engine 源文件
+hash 未变。
+
+**基线(79533c5 engine/ 未含 T1,叠加本段 bench)与改动后 A/B 对照**
+(Walk;A/B 同时确认 `eval_expr` 与 classic 路径未回归):
+
+| bench | 口径 | 基线 | 改动后 | Δ |
+|---|---|---|---|---|
+| A1 eval_expr let+slice | native | 3.87 µs ± 14 ns | 3.85 µs ± 54 ns | −0.5% |
+| | wasm-gc | 2.81 µs ± 16 ns | 2.83 µs ± 80 ns | +0.7% |
+| | js | 3.90 µs ± 39 ns | 3.91 µs ± 44 ns | +0.3% |
+| A2 eval_expr rolling | native | 9.86 µs ± 59 ns | 9.84 µs ± 64 ns | −0.2% |
+| | wasm-gc | 7.71 µs ± 218 ns | 7.54 µs ± 84 ns | −2.2% |
+| | js | 10.68 µs ± 354 ns | 10.16 µs ± 251 ns | −4.9% |
+| B1 classic 标量 | native | 96.41 ns ± 4.16 ns | 92.53 ns ± 0.56 ns | −4.0% |
+| | wasm-gc | 82.54 ns ± 0.23 ns | 82.80 ns ± 0.44 ns | +0.3% |
+| | js | 96.38 ns ± 12.23 ns | 88.10 ns ± 0.26 ns | −8.6% |
+| B2 classic 全量 60 槽 rolling | native | 3.46 µs ± 26 ns | 3.34 µs ± 50 ns | −3.5% |
+| | wasm-gc | 2.34 µs ± 14 ns | 2.31 µs ± 14 ns | −1.3% |
+| | js | 2.63 µs ± 74 ns | 2.53 µs ± 6 ns | −3.8% |
+
+差值落在 −8.6%~+0.7%,多为 σ 内或基线采集时的并发负载(B1-js 基线 σ
+12.23 ns≈13%,A2-js 基线 σ 354 ns≈3.3%);classic 路径未被本改动触及,
+判定无系统性回归。
+
+**Walk(默认引擎)主对比**(mean ± σ;索引 21–34):
+
+| 场景 | native | wasm-gc | js |
+|---|---|---|---|
+| A1 eval_expr let+slice(每记录 parse+eval) | 3.85 µs ± 54 ns | 2.83 µs ± 80 ns | 3.91 µs ± 44 ns |
+| C1 compile_expr let+slice(预编译 eval) | 1.34 µs ± 18 ns | 961.21 ns ± 6.19 ns | 1.70 µs ± 26 ns |
+| D1 compile_expr_checked let+slice(预编译 eval) | 1.31 µs ± 6 ns | 968.14 ns ± 20.47 ns | 1.66 µs ± 5 ns |
+| A2 eval_expr rolling(每记录 parse+eval) | 9.84 µs ± 64 ns | 7.54 µs ± 84 ns | 10.16 µs ± 251 ns |
+| C2 compile_expr rolling(预编译 eval) | 1.71 µs ± 8 ns | 1.34 µs ± 15 ns | 2.40 µs ± 55 ns |
+| D2 compile_expr_checked rolling(预编译 eval) | 1.74 µs ± 25 ns | 1.33 µs ± 3 ns | 2.27 µs ± 8 ns |
+| B1 classic compile 标量(`payload.close / payload.high`) | 92.53 ns ± 0.56 ns | 82.80 ns ± 0.44 ns | 88.10 ns ± 0.26 ns |
+| C3 compile_expr 标量(同 B1 表达式) | 95.92 ns ± 1.12 ns | 83.24 ns ± 0.51 ns | 87.39 ns ± 0.70 ns |
+| B2 classic compile 全量 60 槽 rolling | 3.34 µs ± 50 ns | 2.31 µs ± 14 ns | 2.53 µs ± 6 ns |
+
+编译一次性成本(Walk,只编译不求值;E 组):
+
+| 场景 | native | wasm-gc | js |
+|---|---|---|---|
+| E1 compile_expr S1 | 2.42 µs ± 12 ns | 1.79 µs ± 30 ns | 2.01 µs ± 15 ns |
+| E2 compile_expr_checked S1 | 3.09 µs ± 10 ns | 2.45 µs ± 58 ns | 4.83 µs ± 124 ns |
+| E3 compile_expr S2 | 7.91 µs ± 201 ns | 5.99 µs ± 62 ns | 7.05 µs ± 61 ns |
+| E4 compile_expr_checked S2 | 9.30 µs ± 19 ns | 7.71 µs ± 119 ns | 11.06 µs ± 383 ns |
+
+**Vm(下游 mbel-record 实际引擎)对比**(mean ± σ;索引 35–44):
+
+| 场景 | native | wasm-gc | js |
+|---|---|---|---|
+| A1-vm eval_expr let+slice(每记录 parse+eval) | 3.82 µs ± 14 ns | 4.45 µs ± 31 ns | 4.52 µs ± 33 ns |
+| C1-vm compile_expr let+slice(预编译 eval) | 877.37 ns ± 5.33 ns | 2.28 µs ± 5 ns | 1.75 µs ± 43 ns |
+| D1-vm compile_expr_checked let+slice(预编译 eval) | 854.92 ns ± 4.39 ns | 2.29 µs ± 20 ns | 1.76 µs ± 7 ns |
+| E1-vm compile_expr+首次 eval(一次性) | 3.81 µs ± 15 ns | 4.55 µs ± 111 ns | 4.52 µs ± 60 ns |
+| E2-vm compile_expr_checked+首次 eval(一次性) | 4.51 µs ± 14 ns | 5.11 µs ± 32 ns | 7.21 µs ± 89 ns |
+| A2-vm eval_expr rolling(每记录 parse+eval) | 10.81 µs ± 85 ns | 10.00 µs ± 221 ns | 12.69 µs ± 592 ns |
+| C2-vm compile_expr rolling(预编译 eval) | 1.45 µs ± 28 ns | 2.72 µs ± 11 ns | 2.60 µs ± 65 ns |
+| D2-vm compile_expr_checked rolling(预编译 eval) | 1.43 µs ± 5 ns | 2.73 µs ± 27 ns | 2.61 µs ± 23 ns |
+| E3-vm compile_expr+首次 eval rolling(一次性) | 10.73 µs ± 53 ns | 9.83 µs ± 123 ns | 12.31 µs ± 139 ns |
+| E4-vm compile_expr_checked+首次 eval rolling(一次性) | 11.93 µs ± 37 ns | 11.71 µs ± 294 ns | 15.94 µs ± 429 ns |
+
+**加速与摊销**:
+
+- 每条 record 的节省(同表达式):S1 Walk 1.86–2.51 µs、S2 Walk
+  6.20–8.13 µs;Vm S1 2.16–2.97 µs、S2 7.27–10.09 µs。
+- 一次性编译成本:Walk E1/E2(S1)1.79–4.83 µs、E3/E4(S2)5.99–11.06 µs;
+  其中 checked 比 unchecked 多出的静态检查为 S1 0.66–2.82 µs、
+  S2 1.39–4.01 µs。Vm 一次性成本 E1-vm/E2-vm 为 S1 3.81–7.21 µs、
+  E3-vm/E4-vm 为 S2 9.83–15.94 µs(含首次 eval 的字节码编译)。
+- break-even(一次性成本 ÷ 每条节省;Vm 用 `E*-vm − 热 eval` 去掉首次
+  eval 自身,得到纯一次性开销):
+
+| 对 | native | wasm-gc | js |
+|---|---|---|---|
+| Walk A1→C1(E1) | 0.96 条 | 0.96 条 | 0.91 条 |
+| Walk A1→D1(E2) | 1.22 条 | 1.32 条 | 2.15 条 |
+| Walk A2→C2(E3) | 0.97 条 | 0.97 条 | 0.91 条 |
+| Walk A2→D2(E4) | 1.15 条 | 1.24 条 | 1.40 条 |
+| Vm A1-vm→C1-vm(E1-vm) | 1.00 条 | 1.05 条 | 1.00 条 |
+| Vm A1-vm→D1-vm(E2-vm) | 1.23 条 | 1.31 条 | 1.97 条 |
+| Vm A2-vm→C2-vm(E3-vm) | 0.99 条 | 0.98 条 | 0.96 条 |
+| Vm A2-vm→D2-vm(E4-vm) | 1.12 条 | 1.24 条 | 1.32 条 |
+
+- 即未检查路径在第 1 条 record 就回本(≈1 次),checked 路径
+  1–2.2 条;对 60 条 record 的批次,Walk S1 总成本降为逐记录
+  `eval_expr` 的 35–45%(2.25–2.86× 加速),Walk S2 为 19–25%
+  (4.04–5.34×);Vm S1 为 24–53%(1.90–4.17×),Vm S2 为 15–29%
+  (3.47–6.74×)。批量越大越接近热路径比值(S1 Walk 2.30–2.94×、
+  Vm 1.94–4.47×;S2 Walk 4.23–5.75×、Vm 3.66–7.56×)。
+
+**结论**:
+
+1. **let/切片可用性**:classic `Engine::compile` 拒绝 `let n = 2; nums[:n]`
+   (`Invalid expression token: =`),而 `check_expr_checked` 接受——新增
+   `compile_expr`/`compile_expr_checked` 让检查与运行统一走标准方言:两条
+   record 公式(S1/S2)均可编译一次重复 eval,Walk/Vm 结果与 `eval_expr`
+   一致;classic 只能表达 B1/B2 这类无 let/切片写法(且 B2 无法截取窗口,
+   只能对全量 60 槽求和,3.34/2.31/2.53 µs,与 C2 的 20 槽窗口不是同一
+   工作量,不作同表达式对比)。
+2. **编译开销按 record 摊销可忽略**:未检查 `compile_expr` 一次性
+   1.79–2.42 µs(S1)/5.99–7.91 µs(S2),每条 record 省 1.86–8.13 µs
+   (Walk)或 2.16–10.09 µs(Vm),break-even ≈1 条;checked 多付
+   0.66–4.01 µs 静态检查,break-even 1.0–2.2 条。对 60 条 record 的批次
+   总成本降 55–85%,不是"省一点";热路径比值在 Vm 上 native 最高
+   (A1-vm→D1-vm 4.47×),wasm-gc/js 上 Vm 固定装配开销削弱收益
+   (1.94–2.57×),但方向三口径一致。
+3. **checked 静态检查只在编译期**:C1/C2 与 D1/D2 热 eval 时间在 σ 内相同
+   (例如 wasm-gc C1 961.21 ns vs D1 968.14 ns;Vm C1-vm 2.28 µs vs
+   D1-vm 2.29 µs);类型/未知名字/用户函数 arity 检查由
+   `compile_expr_checked(source, ctx)` 一次付清,后续每条 record 不再检查。
+4. **与 classic 预编译热路径持平**:同一标量表达式 B1 vs C3:native
+   92.53 vs 95.92 ns(+3.7%)、wasm-gc 82.80 vs 83.24 ns(+0.5%)、
+   js 88.10 vs 87.39 ns(−0.8%),即在获得 let/切片/谓词聚合的同时没有
+   损失 classic 的预编译热路径。
+5. **引擎口径**:默认 Walk 与下游 Vm 的加速方向一致;Vm 对这条含聚合的
+   短表达式在 wasm-gc/js 上热 eval 反而比 Walk 慢(如 S1 wasm-gc Vm
+   2.28 µs vs Walk 0.961 µs),但相对逐记录 `eval_expr` 仍大幅更快,
+   break-even 仍约 1 条;native 上 Vm 热 eval 更快(877 ns vs 1.34 µs),
+   与 §7.1"迭代负载 Vm 领先、宿主收益 native ≥ wasm-gc > js"一致。
+   A1-vm 3.82–4.52 µs 与 A1 3.85–3.91 µs 基本同量级(Vm 逐记录还要付
+   字节码编译)。
+6. **噪声说明**:基线采集时同机有并行编译/测试任务;改动后终跑期间
+   engine/*.mbt hash 不变。A/B 的 before/after 差在 −8.6%~+0.7%,
+   判为噪声/基线负载(见上表 σ),无系统性回归;E4-js σ 383 ns(3.5%)、
+   A2-js σ 251 ns(2.5%)波动较大,数值保留原样。
+
+复现(记录 bench;旧 §7/§7.2 的 bench 索引 0–20 未改动):
+
+    moon bench --target native -p engine_test -f bench_test.mbt -i 21-45
+    moon bench -p engine_test -f bench_test.mbt -i 21-45                  # wasm-gc
+    moon bench --target js -p engine_test -f bench_test.mbt -i 21-45
+    moon test engine_test/bench_test.mbt --filter '*record expressions*' # bench 输入值校验

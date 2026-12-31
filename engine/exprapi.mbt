@@ -7,33 +7,88 @@
 // these entry points keep their signatures.
 
 ///|
-/// Evaluates an expr-dialect source string: new front-end
-/// (lexer/parser/lower) feeding the dual-engine core. The instance's
-/// max_nodes budget applies at parse time (token ceiling), mirroring
-/// the legacy parser path.
+/// Evaluates a standard-dialect source string: new front end
+/// (lexer/parser/lower, Eval mode — no static checker) feeding the
+/// dual-engine core. The instance's max_nodes budget applies at parse
+/// time (token ceiling), mirroring the legacy parser path.
+///
+/// This is the one-shot entry. To evaluate the same source many times
+/// (record/rule batches), use `Engine::compile_expr` once and call
+/// `Expression::eval` per record: it skips parsing, lowering, constant
+/// folding and, on Vm, bytecode compilation after the first call.
 pub fn Engine::eval_expr(
   self : Engine,
   source : String,
   ctx : @ast.Value,
 ) -> @ast.Value raise EngineError {
-  // Parse stage only: evaluation is guarded in `eval_ast`, so a budget
-  // failure is recorded exactly once.
-  let node = self.guard_budget(fn() {
-    @expr.compile_expr_limited(source, self.max_nodes) catch {
-      @evaluator.EvalErr(msg) => raise EngineError::EngineErr(msg)
-    }
-  })
-  match node {
-    Some(n) => self.eval_ast(n, ctx)
-    None => raise EngineError::EngineErr("Cannot evaluate an empty expression")
+  let compiled = self.compile_expr(source)
+  compiled.eval(ctx)
+}
+
+///|
+/// Compiles a standard-dialect source once in Eval mode (no static
+/// checker) and returns a reusable `Expression`. `Expression::eval`
+/// then behaves exactly like `eval_expr` — same values, error messages
+/// and budgets — while reusing the parsed/lowered AST and, on Vm, the
+/// compiled bytecode program across calls.
+///
+/// Syntax/parse errors and the parse-time `max_nodes` budget surface
+/// here; evaluation-time budgets (`max_depth`, `max_steps`) surface on
+/// each `eval`. Use `compile_expr_checked` when the source should be
+/// statically checked once at publish/compile time.
+pub fn Engine::compile_expr(
+  self : Engine,
+  source : String,
+) -> Expression raise EngineError {
+  let expr_obj = Expression::{
+    engine: self,
+    expr_str: source,
+    dialect: Standard,
+    check_ctx: None,
+    compiled: None,
+    program: None,
   }
+  expr_obj.compile()
+  expr_obj
+}
+
+///|
+/// Compiles a standard-dialect source once in Compile mode: parses,
+/// type-checks, lowers, and checks identifiers against `ctx`, then
+/// returns a reusable `Expression`. `Expression::eval` behaves like
+/// `eval_expr_checked` (same runtime semantics/errors), with static
+/// checks paid once instead of per record.
+///
+/// `ctx` is consulted only for the compile-time name check; pass the
+/// actual evaluation context to `Expression::eval` (it may carry
+/// different values, but names not present here still fail the static
+/// check exactly as they do for `eval_expr_checked`). Recompiling the
+/// expression via `Expression::compile` re-runs the check against this
+/// compile-time context, so the handle retains it for its lifetime —
+/// prefer a representative name-bearing context over a large record
+/// payload.
+pub fn Engine::compile_expr_checked(
+  self : Engine,
+  source : String,
+  ctx : @ast.Value,
+) -> Expression raise EngineError {
+  let expr_obj = Expression::{
+    engine: self,
+    expr_str: source,
+    dialect: StandardChecked,
+    check_ctx: Some(ctx),
+    compiled: None,
+    program: None,
+  }
+  expr_obj.compile()
+  expr_obj
 }
 
 ///|
 /// Evaluates an already-lowered AST on this instance's configured
 /// engine, applying constant folding and the instance budgets. The
-/// Vm mode compiles per call here; program caching rides on
-/// Expression once expr sources flow through it.
+/// Vm mode compiles per call here; use `compile_expr` / `Expression`
+/// for repeated evaluations so the program is compiled once.
 pub fn Engine::eval_ast(
   self : Engine,
   node : @ast.AstNode,
@@ -79,25 +134,36 @@ fn Engine::eval_ast_inner(
 }
 
 ///|
+/// Parses and lowers a standard-dialect source (Eval mode) without
+/// evaluating it. Used by `compile_expr` and `eval_expr`; callers own
+/// the budget guard.
+fn Engine::compile_expr_node_eval(
+  self : Engine,
+  source : String,
+) -> @ast.AstNode? raise EngineError {
+  @expr.compile_expr_limited(source, self.max_nodes) catch {
+    @evaluator.EvalErr(msg) => raise EngineError::EngineErr(msg)
+  }
+}
+
+///|
 /// Parses, type-checks, lowers, and applies the Compile-mode env-name
-/// check without evaluating the expression. Shared by
-/// `check_expr_checked` and `eval_expr_checked` so both entries have
-/// exactly the same static contract.
-fn Engine::compile_checked(
+/// check without evaluating the expression. Used by `compile_expr_checked`,
+/// `check_expr_checked` and `eval_expr_checked`; callers own the budget
+/// guard.
+fn Engine::compile_expr_node_checked(
   self : Engine,
   source : String,
   ctx : @ast.Value,
 ) -> @ast.AstNode? raise EngineError {
-  let node = self.guard_budget(fn() {
-    @expr.compile_expr_checked_with_functions_limited(
-      source,
-      self.max_nodes,
-      self.userfn_arities,
-      self.checker_callables(),
-    ) catch {
-      @evaluator.EvalErr(msg) => raise EngineError::EngineErr(msg)
-    }
-  })
+  let node = @expr.compile_expr_checked_with_functions_limited(
+    source,
+    self.max_nodes,
+    self.userfn_arities,
+    self.checker_callables(),
+  ) catch {
+    @evaluator.EvalErr(msg) => raise EngineError::EngineErr(msg)
+  }
   match node {
     Some(n) => {
       // Compile-mode env check: identifiers must resolve (ctx keys,
@@ -107,6 +173,19 @@ fn Engine::compile_checked(
     }
     None => None
   }
+}
+
+///|
+/// Parses, type-checks, lowers, and applies the Compile-mode env-name
+/// check without evaluating the expression. Shared by
+/// `check_expr_checked` so it has exactly the same static contract as
+/// the checked compilation path.
+fn Engine::compile_checked(
+  self : Engine,
+  source : String,
+  ctx : @ast.Value,
+) -> @ast.AstNode? raise EngineError {
+  self.guard_budget(fn() { self.compile_expr_node_checked(source, ctx) })
 }
 
 ///|
@@ -147,10 +226,8 @@ pub fn Engine::eval_expr_checked(
   source : String,
   ctx : @ast.Value,
 ) -> @ast.Value raise EngineError {
-  match self.compile_checked(source, ctx) {
-    Some(n) => self.eval_ast(n, ctx)
-    None => raise EngineError::EngineErr("Cannot evaluate an empty expression")
-  }
+  let compiled = self.compile_expr_checked(source, ctx)
+  compiled.eval(ctx)
 }
 
 ///|

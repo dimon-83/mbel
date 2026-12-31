@@ -295,11 +295,84 @@ standard-dialect front end, which has two evaluation modes:
   `eval_expr_checked`, but never evaluates the expression. Use it at
   publish time when runtime values (JSON shapes, base64 payloads, custom
   callbacks) are not known yet.
+- `Engine::compile_expr(inst, src)` — **standard dialect, Eval mode,
+  compile once**: parses, lowers, and constant-folds the source once and
+  returns a reusable `Expression`; `expr.eval(ctx)` is equivalent to
+  `eval_expr(inst, src, ctx)`.
+- `Engine::compile_expr_checked(inst, src, ctx)` — **standard dialect,
+  Compile mode, compile once**: runs the static type and strict-name
+  checks at compile time and returns a reusable `Expression`;
+  `expr.eval(ctx)` is equivalent to `eval_expr_checked(inst, src, ctx)`
+  for the same context. The `ctx` passed to `compile_expr_checked` is
+  only used for the compile-time check; `eval` may be given a different
+  runtime context, and the static checks are not re-run there.
+  The handle keeps a reference to that compile-time `ctx` (it lives as
+  long as the expression does) so a later `Expression::compile` can
+  re-run the same checks.
 
-All three evaluation entries run on either engine (Walk or Vm) with
-identical results, and all honor `set_limits` budgets (the standard
-dialect applies `max_nodes` at parse time). `check_expr_checked` is
-not an evaluation entry: it only parses and statically checks.
+All evaluation entries run on either engine (Walk or Vm) with identical
+results, and all honor `set_limits` budgets (the standard dialect applies
+`max_nodes` at parse time). The `compile_expr*` entries compile eagerly:
+syntax errors — including an empty source, which reports the standard
+front end's `parse error at 1:1: unexpected end of expression` — surface
+from the compile call, not from a later `eval`. Every `eval` reuses the
+compiled AST, and on Vm the `Program` is compiled on the first `eval`
+and cached on the `Expression` for all later ones, so per-record
+evaluation skips parse, lowering, and constant folding, and skips
+bytecode generation after the first call. Calling `Expression::compile`
+again rebuilds the expression in its own dialect (a checked expression
+re-runs the Compile-mode checks against its compile-time ctx), which is
+how grammar or function-set changes are picked up. If such a recompile
+fails, a standard-dialect handle is left uncompiled (the previous AST
+and cached program are dropped), and a later `eval` retries compilation
+— reporting the error again if its cause persists — instead of running
+stale code. `check_expr_checked` is not an evaluation entry: it only
+parses and statically checks.
+
+**Compile once for repeated evaluation.** `compile_expr_checked` returns
+the same `Expression` type as the classic `Engine::compile`, so a stored
+expression field does not change type — only the publish-time call site
+changes:
+
+```moonbit nocheck
+let inst = @engine.new()
+@engine.Engine::set_engine(inst, Vm) // Walk works identically
+
+// Compile mode: static types and names are checked once, here. The ctx
+// is only used for that check, not for runtime evaluation.
+let check_ctx = @ast.ObjectVal([
+  ("nums", @ast.ArrayVal([@ast.IntVal(1L), @ast.IntVal(2L), @ast.IntVal(3L)])),
+])
+let compiled = @engine.Engine::compile_expr_checked(
+  inst,
+  "let n = 2; sum(nums[:n])",
+  check_ctx,
+)
+
+// Repeated eval: no recompile (Vm reuses the program cached on the
+// Expression); the runtime context is independent of check_ctx.
+let a = compiled.eval(check_ctx) // IntVal(3)
+let b = compiled.eval(
+  @ast.ObjectVal([
+    ("nums", @ast.ArrayVal([@ast.IntVal(10L), @ast.IntVal(20L)])),
+  ]),
+) // IntVal(30)
+
+// Eval mode (no static checks): compile_expr(...).eval(ctx) == eval_expr.
+let dynamic = @engine.Engine::compile_expr(inst, "let n = 2; nums[:n]")
+let _ = dynamic.eval(check_ctx)
+```
+
+> **Do not pair `check_expr_checked` with the classic `compile`.** They
+> use different dialects: `check_expr_checked` accepts standard-dialect
+> syntax that classic `Engine::compile` rejects — `let n = 2; nums[:n]`
+> passes the check and then fails in `compile` with
+> `Invalid expression token: =` — and expressions accepted by both are
+> still checked and run under different grammar and semantics (typed ints
+> vs JS doubles, code-point vs UTF-16 `len`, ...). For a reusable,
+> statically checked standard-dialect expression use `compile_expr_checked`;
+> for a checked one-shot use `eval_expr_checked`; use
+> `check_expr_checked` only when the source is validated for its own sake.
 
 Two builtins deliberately differ between the dialects, because both
 answers are right for their model:

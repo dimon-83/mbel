@@ -61,3 +61,57 @@ test "clear_caches empties both caches and later matches still work" {
   }
   assert_true(@ast.value_equal(second, @ast.BoolVal(true)))
 }
+
+///|
+test "compile_expr reuses the parsed AST and caches the Vm program" {
+  let inst = new()
+  Engine::set_engine(inst, Vm)
+  let expr = Engine::compile_expr(inst, "let n = 2; nums[:n]") catch {
+    EngineErr(msg) => abort("compile_expr failed: " + msg)
+  }
+  // Eager compile: AST is present, bytecode is compiled on first eval.
+  assert_true(expr.compiled is Some(_))
+  assert_true(expr.program is None)
+  let ctx : @ast.Value = @ast.ObjectVal([
+    ("nums", @ast.ArrayVal([@ast.IntVal(1L), @ast.IntVal(2L), @ast.IntVal(3L)])),
+  ])
+  let first = expr.eval(ctx) catch {
+    EngineErr(msg) => abort("eval failed: " + msg)
+  }
+  assert_true(expr.program is Some(_))
+  let second = expr.eval(ctx) catch {
+    EngineErr(msg) => abort("second eval failed: " + msg)
+  }
+  assert_true(@ast.value_equal(first, second))
+  // Explicit recompile refreshes the AST and drops the cached program;
+  // the standard dialect is preserved (let + slice still compile).
+  expr.compile() catch {
+    EngineErr(msg) => abort("recompile failed: " + msg)
+  }
+  assert_true(expr.program is None)
+  let third = expr.eval(ctx) catch {
+    EngineErr(msg) => abort("third eval failed: " + msg)
+  }
+  assert_true(@ast.value_equal(first, third))
+}
+
+///|
+test "compile_expr_checked keeps its dialect across explicit recompile" {
+  let inst = new()
+  Engine::set_engine(inst, Vm)
+  let ctx : @ast.Value = @ast.ObjectVal([
+    ("nums", @ast.ArrayVal([@ast.IntVal(1L), @ast.IntVal(2L), @ast.IntVal(3L)])),
+  ])
+  let expr = Engine::compile_expr_checked(inst, "let n = 2; nums[:n]", ctx) catch {
+    EngineErr(msg) => abort("compile_expr_checked failed: " + msg)
+  }
+  expr.compile() catch {
+    EngineErr(msg) => abort("recompile failed: " + msg)
+  }
+  let out = expr.eval(ctx) catch {
+    EngineErr(msg) => abort("eval failed: " + msg)
+  }
+  assert_true(
+    @ast.value_equal(out, @ast.ArrayVal([@ast.IntVal(1L), @ast.IntVal(2L)])),
+  )
+}

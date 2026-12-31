@@ -6,6 +6,42 @@ All notable changes to mbel are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Compile-once standard-dialect expressions.** `Engine::compile_expr(inst, source)`
+  and `Engine::compile_expr_checked(inst, source, ctx)` parse, lower, and
+  constant-fold a standard-dialect source once and return a reusable
+  `Expression`. `compile_expr` uses Eval mode; `compile_expr_checked` runs
+  the Compile-mode static type and strict-name checks at compile time and
+  returns an expression whose `eval` is equivalent to `eval_expr_checked`
+  for the same context.
+  The compile-time `ctx` is only for those checks — `eval` can take a
+  different runtime context. Both entries work on Walk and Vm (on Vm the
+  program is compiled on the first `eval` and cached on the `Expression`),
+  fail on an empty source at compile time with the standard front end's
+  parse error (`parse error at 1:1: unexpected end of expression`), and
+  keep their dialect when `Expression::compile` rebuilds (checked
+  expressions re-check against the compile-time ctx). Standard syntax
+  such as `let n = 2; nums[:n]` is now usable through a precompiled
+  `Expression`.
+
+### Fixed
+
+- **Correct path for reusable checked standard-dialect expressions.**
+  `Engine::compile_expr_checked` now checks and compiles a standard-dialect
+  expression in one step. The previously used
+  `check_expr_checked` + classic `Engine::compile` pairing was a dialect
+  mismatch: `check_expr_checked` validates standard-dialect syntax, but
+  classic `compile` still parses the v0.2 grammar, so
+  `let n = 2; nums[:n]` passes the check and then fails `compile` with
+  `Invalid expression token: =`, and expressions accepted by both are
+  checked and run under different semantics. That pairing remains
+  unsupported — existing `check_expr_checked`, classic `compile`, and the
+  evaluation entries behave as before — and is now documented as a
+  mismatch in the README. Use `compile_expr_checked` for a reusable,
+  statically checked standard-dialect expression (or `eval_expr_checked`
+  for a checked one-shot).
+
 ## [0.6.1] - 2026-12-28
 
 ### Added

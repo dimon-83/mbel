@@ -141,18 +141,32 @@ three targets.
 
 ### Phase 2 — bounded compile caching and the hot-path API
 
+- [x] Support the standard dialect on the compiled-`Expression` hot path:
+  `Engine::compile_expr(source)` (Eval mode) and
+  `Engine::compile_expr_checked(source, ctx)` (Compile mode plus strict
+  names) parse/lower/fold once and return a reusable `Expression`; Vm
+  reuses the cached program across `eval` calls, and `Expression::compile`
+  rebuilds in the same dialect. (2026-12-31; documented in README
+  "Dialects and evaluation modes".)
 - [ ] Add a bounded, grammar-aware program cache for
   `Engine::eval_expr` / `Engine::eval_ast` (keyed by source text plus a
   registry/grammar generation counter; invalidate on
   `add_*`/`remove_op`/user-function registration/changed limits that
   affect compilation). Bound it like the regex cache and expose a clear
-  method (`clear_caches` should cover it).
+  method (`clear_caches` should cover it). **Not implemented yet (as of
+  2026-12-31): string-based `eval_expr` / `eval_ast` still compile
+  bytecode per call; only a compiled `Expression` reuses its program.**
 - [ ] Decide AST lifetime: after compiling a program, release the AST
   when it is not needed for error positions or introspection; measure
   long-lived `Expression` memory before/after.
-- [ ] Document that `Expression::compile` + repeated `eval` is the
-  zero-recompile hot path; the cache is only a bounded convenience for
-  callers of string-based APIs.
+- [x] Document that `Expression::compile` + repeated `eval` is the
+  zero-recompile hot path. (For classic expressions this is
+  `Expression::compile`; the standard-dialect constructors
+  `compile_expr` / `compile_expr_checked` are documented in README
+  "Dialects and evaluation modes", 2026-12-31.) The bounded program cache
+  for string-based `eval_expr` / `eval_ast` callers described above is
+  **not implemented yet**; when added, it will be only a bounded
+  convenience, not the documented hot path.
 - [ ] Re-run the Phase 0 benchmarks; verify Vm end-to-end numbers
   improve and heavy-workload wins are unchanged or better.
 

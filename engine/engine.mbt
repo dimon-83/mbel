@@ -403,7 +403,14 @@ pub fn Engine::create_expression(
   self : Engine,
   expr_str : String,
 ) -> Expression {
-  Expression::{ engine: self, expr_str, compiled: None, program: None, }
+  Expression::{
+    engine: self,
+    expr_str,
+    dialect: Classic,
+    check_ctx: None,
+    compiled: None,
+    program: None,
+  }
 }
 
 ///|

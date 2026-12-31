@@ -42,6 +42,8 @@ pub fn Engine::budget_stats(Self) -> Array[(String, Int32)]
 pub fn Engine::check_expr_checked(Self, String, @ast.Value) -> Unit raise EngineError
 pub fn Engine::clear_caches(Self) -> Unit
 pub fn Engine::compile(Self, String) -> Expression raise EngineError
+pub fn Engine::compile_expr(Self, String) -> Expression raise EngineError
+pub fn Engine::compile_expr_checked(Self, String, @ast.Value) -> Expression raise EngineError
 pub fn Engine::create_expression(Self, String) -> Expression
 pub fn Engine::eval(Self, String, @ast.Value) -> @ast.Value raise EngineError
 pub fn Engine::eval_ast(Self, @ast.AstNode, @ast.Value) -> @ast.Value raise EngineError
@@ -61,9 +63,13 @@ pub(all) enum EngineMode {
   Vm
 }
 
+type ExprDialect
+
 pub struct Expression {
   engine : Engine
   expr_str : String
+  dialect : ExprDialect
+  check_ctx : @ast.Value?
   mut compiled : @ast.AstNode?
   mut program : @evaluator.Program?
 }
