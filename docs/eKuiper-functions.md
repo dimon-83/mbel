@@ -1,6 +1,6 @@
 # eKuiper-compatible pure builtins
 
-mbel 0.6.1 ships the expr-lang builtin surface. Alongside it, the
+mbel 0.7.0 ships the expr-lang builtin surface. Alongside it, the
 `builtin` package now registers the pure (stateless, deterministic)
 subset of eKuiper's SQL built-in functions, so FlowSpec/PipelineSpec
 expressions can call them without an SQL front end. Everything below is

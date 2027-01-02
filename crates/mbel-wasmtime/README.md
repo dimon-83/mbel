@@ -118,7 +118,7 @@ keys from user expressions.
 The crate is tied to one MBEL release:
 
 - `Cargo.toml` version = MBEL `engineVersion` = `moon.mod` version (currently
-  `0.6.1`).
+  `0.7.0`).
 - `WASM_SHA256` in `src/lib.rs` pins `wasm/mbel-cabi.wasm`.
 - `tests/embedding.rs` asserts both, and (in the repo checkout) that
   `wasm/mbel-cabi.wasm` and `wasm/mbel.abi.json` are byte-identical to

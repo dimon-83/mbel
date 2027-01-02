@@ -6,6 +6,8 @@ All notable changes to mbel are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.7.0] - 2027-01-02
+
 ### Added
 
 - **Compile-once standard-dialect expressions.** `Engine::compile_expr(inst, source)`
