@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Freezes expr's date() results into a MoonBit table.
 
 tools/time_oracle evaluates each input of tools/time_corpus.txt exactly as
@@ -62,6 +63,8 @@ def main():
     if len(wants) != len(inputs):
         sys.exit("oracle returned %d verdicts for %d cases" % (len(wants), len(inputs)))
     lines = [
+        "// SPDX-License-Identifier: Apache-2.0",
+        "//",
         "// AUTO-GENERATED from tools/time_corpus.txt — do not edit.",
         "// Regenerate with tools/gen_time_mbt.py (runs Go's time.Parse via",
         "// tools/time_oracle, mirroring expr's date() layout scan).",

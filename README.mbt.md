@@ -576,7 +576,7 @@ in `SPDX-FileCopyrightText`.
   legacy dialect (`lexer/`, `grammar/`, `parser/`, `ast/`, `evaluator/`,
   `engine/`) and its ported test suites. Upstream copyright, the full
   MIT text and the per-file covered-material table:
-  **[THIRD_PARTY_NOTICES.md:64](THIRD_PARTY_NOTICES.md#tomfrostjexl)**.
+  **[THIRD_PARTY_NOTICES.md:75](THIRD_PARTY_NOTICES.md#tomfrostjexl)**.
 - **Unicode Character Database** — Unicode License V3, Copyright ©
   1991-2026 Unicode, Inc. The `\p{…}` range tables in
   `evaluator/unicode_classes.mbt` are transcribed UCD data
@@ -584,16 +584,23 @@ in `SPDX-FileCopyrightText`.
   file is `Apache-2.0 AND Unicode-3.0`; full text in
   [LICENSE-UNICODE.txt](LICENSE-UNICODE.txt) and the UCD section of
   **[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md#unicode-character-database-ucd)**.
-- **expr-lang/expr** — MIT, Copyright (c) 2018 Anton Medvedev. Only two
-  transcribed test-fixture tables (`expr_test/want_table_test.mbt`,
-  `expr_test/checker_ok_test.mbt`) are covered material. The rest of the
-  expr surface — `builtin/*.mbt`, `expr/check.mbt`, `expr/lower.mbt`,
-  the tokenizer/parser, the VM and the optimizer — is original MoonBit
-  written against `builtin.go`/`checker` semantics, not line-by-line
-  copied, so it stays Apache-2.0. The boundary and why it matters for
-  the MIT obligation: **[docs/license-notes.md](docs/license-notes.md)**.
+- **expr-lang/expr** — MIT, Copyright (c) 2018 Anton Medvedev. The
+  transcribed upstream material is limited to the expr test fixtures
+  (`expr_test/want_table_test.mbt`, `expr_test/checker_ok_test.mbt`,
+  `expr_test/parse_want_data_test.mbt`, `expr_test/parse_want_test.mbt`,
+  `tools/parse_corpus.txt`, `expr_test/optimizer_sample_data_test.mbt`)
+  and the `date()` layout scan reproduced in `tools/time_oracle/main.go`.
+  Those files are `Apache-2.0 AND MIT` and are listed in the
+  notices file. The rest of the expr surface — `builtin/*.mbt`,
+  `expr/check.mbt`, `expr/lower.mbt`, the tokenizer/parser, the VM and
+  the optimizer — is original MoonBit written against
+  `builtin.go`/`checker` semantics, not line-by-line copied, so it
+  stays Apache-2.0. The boundary and why it matters for the MIT
+  obligation: **[docs/license-notes.md](docs/license-notes.md)**.
 
 Files that merely exercise or host the legacy dialect are original mbel
 work and stay Apache-2.0, with a pointer to the notices file in their
 header. `node tools/check_notices.mjs` (run in CI) fails if a covered
-file loses its notice or a new Jexl port is not declared there.
+file loses its notice, a required covered file is missing, a generator
+stops emitting the headers, or a new Jexl port / expr transcription is
+not declared there.

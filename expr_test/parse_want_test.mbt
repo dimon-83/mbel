@@ -1,4 +1,6 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: Apache-2.0 AND MIT
+// SPDX-FileCopyrightText: 2018 Anton Medvedev
+//
 // Parser shape parity against expr's own parser_test.go TestParse table.
 //
 // The corpus is the upstream table's 105 inputs; the expected column is
@@ -7,6 +9,9 @@
 // tools/gen_parse_mbt.py). So this asserts that mbel builds the same tree
 // shape as expr for the same source, node for node, rather than asserting
 // shapes I wrote by hand.
+// The skip rows and upstream inputs are expr-lang/expr MIT material; see
+// THIRD_PARTY_NOTICES.md at the repository root for the full MIT text.
+// The test harness around them is original mbel work under Apache-2.0.
 //
 // Rows where mbel legitimately differs are listed in parse_want_skips with
 // their reason; everything else must match exactly.

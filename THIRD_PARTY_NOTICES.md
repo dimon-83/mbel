@@ -19,17 +19,27 @@ module redistributes, together with the terms that apply to it.
 | --- | --- | --- |
 | [`expr_test/want_table_test.mbt`](expr_test/want_table_test.mbt) | `expr_test.go`, `TestExpr` want table | 167-row expression/expected-value table; 148 rows are transcribed and exercised, 19 are documented skips (see the file header) |
 | [`expr_test/checker_ok_test.mbt`](expr_test/checker_ok_test.mbt) | `checker/checker_test.go`, `TestCheck` | 112-row "must compile cleanly" table; 107 rows are transcribed and exercised, 5 are documented skips |
+| [`expr_test/parse_want_data_test.mbt`](expr_test/parse_want_data_test.mbt) | `parser/parser_test.go`, `TestParse` | 105-row input table; the expected column is the reference expr parser's AST rendered in mbel's `dump()` convention |
+| [`expr_test/parse_want_test.mbt`](expr_test/parse_want_test.mbt) | `parser/parser_test.go`, `TestParse` | the 9 documented-skip rows reproduce upstream inputs; the test harness around them is original |
+| [`tools/parse_corpus.txt`](tools/parse_corpus.txt) | `parser/parser_test.go`, `TestParse` | the 105 upstream inputs, one per line, as the parser oracle's corpus |
+| [`expr_test/optimizer_sample_data_test.mbt`](expr_test/optimizer_sample_data_test.mbt) | `optimizer/optimizer_test.go`, `TestOptimize` | 43-row input/expected-value table |
+| [`tools/time_oracle/main.go`](tools/time_oracle/main.go) | `builtin/builtin.go`, `date` | the seven-layout fallback scan used to freeze expr's `date()` results |
 
-What is transcribed is the upstream test fixtures: the expression source
-strings and their expected values. The MoonBit material around them —
-the environment mirror of `mock.Env`, the canonical JSON serializer, the
-dual-engine harness, the `r###` row labels and the skip documentation —
-is original mbel work and remains under Apache-2.0.
+What is transcribed is upstream test fixtures and one small piece of
+upstream parsing logic: the expression source strings and their expected
+values in the tables above, the 105-row `TestParse` corpus, the 43-row
+`TestOptimize` sample, and the seven-layout `date()` scan. The material
+around them — the environment mirror of `mock.Env`, the canonical JSON
+serializer, the dual-engine harness, the `r###` row labels, the skip
+documentation and the oracle drivers — is original mbel work and remains
+under Apache-2.0.
 
-Because those two files combine Apache-2.0 material with MIT material,
-each carries `SPDX-License-Identifier: Apache-2.0 AND MIT` and points
-here. Redistributing the files, or a source package that contains them,
-requires retaining the MIT notice below.
+Because those files combine Apache-2.0 material with MIT material, each
+carries `SPDX-License-Identifier: Apache-2.0 AND MIT` and points here.
+The generated fixtures get that header from their generators
+(`tools/gen_parse_mbt.py`, `tools/gen_optimizer_sample.py`), so
+regeneration cannot drop it. Redistributing the files, or a source
+package that contains them, requires retaining the MIT notice below.
 
 ### MIT license text
 
@@ -55,11 +65,12 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-Beyond the Jexl material and the Unicode Character Database ranges in
-`evaluator/unicode_classes.mbt` (see the UCD section below), no other
-file transcribes third-party source or test data. Build-time
-dependencies such as `moonbitlang/core` come from the MoonBit registry
-and are not redistributed in this module's source package.
+Beyond the Jexl material, the expr transcriptions listed above and the
+Unicode Character Database ranges in `evaluator/unicode_classes.mbt`
+(see the UCD section below), no other file transcribes third-party
+source or test data. Build-time dependencies such as `moonbitlang/core`
+come from the MoonBit registry and are not redistributed in this
+module's source package.
 
 ## TomFrost/Jexl
 

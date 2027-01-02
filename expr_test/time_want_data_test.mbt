@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+//
 // AUTO-GENERATED from tools/time_corpus.txt — do not edit.
 // Regenerate with tools/gen_time_mbt.py (runs Go's time.Parse via
 // tools/time_oracle, mirroring expr's date() layout scan).

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Samples expr's optimizer test table as a behavioural equivalence table.
 
 expr's optimizer rewrites ASTs (sum of a range into a formula, filter/map
@@ -47,8 +48,14 @@ def main():
     if not rows:
         sys.exit("no rows extracted from %s" % path)
     lines = [
+        "// SPDX-License-Identifier: Apache-2.0 AND MIT",
+        "// SPDX-FileCopyrightText: 2018 Anton Medvedev",
+        "//",
         "// AUTO-GENERATED from the reference expr optimizer test table — do not edit.",
         "// Regenerate with tools/gen_optimizer_sample.py.",
+        "//",
+        "// The input/expected-value rows are expr-lang/expr MIT material; see",
+        "// THIRD_PARTY_NOTICES.md. The MoonBit harness is original mbel work.",
         "//",
         "// expr's TestOptimize table (optimizer/optimizer_test.go): each input",
         "// with the value expr produces *with* its optimizer passes enabled.",

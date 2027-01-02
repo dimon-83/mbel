@@ -37,17 +37,24 @@ semantics are the upstream structure. All 12 files are therefore
 `Apache-2.0 AND MIT` with `SPDX-FileCopyrightText: 2020 Tom Shawver`
 and are listed in the Jexl covered-material table.
 
-## expr-lang/expr — reimplementation, plus two transcribed fixtures
+## expr-lang/expr — reimplementation, plus transcribed fixtures
 
-Only two files are transcriptions of upstream material, because only
-these reproduce upstream content verbatim:
+The following files reproduce upstream content verbatim:
 
 | File | Upstream | Why covered |
 | --- | --- | --- |
 | `expr_test/want_table_test.mbt` | `expr_test.go` `TestExpr` want table | the expression/expected-value rows are the fixture |
 | `expr_test/checker_ok_test.mbt` | `checker/checker_test.go` `TestCheck` | the "must compile cleanly" rows are the fixture |
+| `expr_test/parse_want_data_test.mbt` | `parser/parser_test.go` `TestParse` | the 105 inputs and the reference parser's AST shapes |
+| `expr_test/parse_want_test.mbt` | `parser/parser_test.go` `TestParse` | the 9 documented-skip rows are upstream inputs |
+| `tools/parse_corpus.txt` | `parser/parser_test.go` `TestParse` | the 105 inputs, one per line |
+| `expr_test/optimizer_sample_data_test.mbt` | `optimizer/optimizer_test.go` `TestOptimize` | the 43 input/expected-value rows |
+| `tools/time_oracle/main.go` | `builtin/builtin.go` `date` | the seven-layout fallback scan |
 
-Everything else on the expr surface is an original MoonBit
+Everything above carries `SPDX-License-Identifier: Apache-2.0 AND MIT`
+and `SPDX-FileCopyrightText: 2018 Anton Medvedev`; the generated fixtures
+get that header from their generators, so regeneration cannot drop it.
+Everything else on the expr surface is an original MoonBit/Go
 reimplementation, written against expr's `builtin.go`, `checker/`,
 `compiler/` and parser behavior as the specification. It stays
 Apache-2.0:
@@ -77,11 +84,14 @@ it does not turn rewritten code into copied code.
 
 `tools/check_notices.mjs` (CI job `notices`) enforces the transcription
 side: every file listed in the notices must carry the dual SPDX header
-and the matching upstream copyright, and any file whose header declares
-itself a Jexl port must appear in the covered table. If a file ever moves
-from category 2 to category 1 — for example a builtin is replaced by a
-direct transcription of `builtin.go` — it must be added to the covered
-table and the notices with it.
+and the matching upstream copyright; the required expr and Jexl covered
+files must be present; the generators must keep emitting the headers;
+every first-party code file must carry an SPDX identifier; and any file
+whose header declares itself a Jexl port or an expr transcription must
+appear in the covered table. If a file ever moves from category 2 to
+category 1 — for example a builtin is replaced by a direct transcription
+of `builtin.go` — it must be added to the covered table and the notices
+with it.
 
 ## 3. Data-level transcription — Unicode License V3
 

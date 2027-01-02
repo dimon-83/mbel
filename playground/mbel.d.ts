@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+//
 // Type definitions for playground/mbel.wasm (wasm-gc, js-string builtins).
 //
 // Loading:

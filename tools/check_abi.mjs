@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: Apache-2.0
 // Verifies the wasm ABI against playground/mbel.abi.json (P0).
 //
 // Checks, in order:

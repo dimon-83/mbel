@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Emits playground/web/manifest_generated.mbt from playground/mbel.abi.json.
 
 The JSON is canonical (single source): version, export list, host

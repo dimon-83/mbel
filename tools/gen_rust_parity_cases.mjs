@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: Apache-2.0
 // Generates the Rust crate parity fixture from the JS host artifact.
 //
 // The fixture records the raw output of playground/mbel.wasm (wasm-gc +

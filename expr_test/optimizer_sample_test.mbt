@@ -8,6 +8,9 @@
 // pins the property that must hold anyway — evaluating those inputs without
 // the passes yields what expr yields with them.
 //
+// The frozen rows in optimizer_sample_data_test.mbt are expr-lang/expr MIT
+// material; see THIRD_PARTY_NOTICES.md. This harness is original mbel work.
+//
 // Env mirrors the upstream test: {a: 1, b: 2, c: 3}.
 
 ///|

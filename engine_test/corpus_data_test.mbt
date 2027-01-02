@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // AUTO-GENERATED from tools/corpus.txt + corpus_ctx.txt — do not edit.
 // Regenerate with tools/gen_corpus_mbt.py
 

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+//
 // Command unicode_oracle emits evaluator/unicode_classes.mbt: the general
 // categories and scripts of Unicode, as code-point ranges, taken from Go's
 // own `unicode` package.

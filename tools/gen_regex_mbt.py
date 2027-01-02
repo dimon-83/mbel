@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Regenerates engine_test/regex_re2_data_test.mbt from the Go RE2 oracle.
 
 Reads tools/regex_corpus.txt, asks tools/regex_oracle.go (Go's regexp,
@@ -102,6 +103,8 @@ def main():
     date = datetime.date.today().isoformat()
 
     lines = [
+        "// SPDX-License-Identifier: Apache-2.0",
+        "//",
         "// AUTO-GENERATED from tools/regex_corpus.txt — do not edit.",
         "// Regenerate with tools/gen_regex_mbt.py",
         "//",

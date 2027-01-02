@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+//
 // AUTO-GENERATED from tools/regex_corpus.txt — do not edit.
 // Regenerate with tools/gen_regex_mbt.py
 //

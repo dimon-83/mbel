@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+//
 // Command parse_oracle parses a corpus of expr sources with the reference
 // expr parser and prints the resulting AST in mbel's `dump()` convention.
 //

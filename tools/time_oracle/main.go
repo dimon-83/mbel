@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0 AND MIT
+// SPDX-FileCopyrightText: 2018 Anton Medvedev
+//
 // Command time_oracle evaluates a corpus of date strings the way expr's
 // `date()` builtin does (builtin/builtin.go: the 7-layout scan with
 // time.Parse) and prints the result as int64 UnixNano, or ERR.
@@ -5,6 +8,9 @@
 // expr returns Go time.Time values; mbel represents an instant as int64
 // nanoseconds since the Unix epoch, so UnixNano is the comparable form.
 // Rows are frozen into expr_test/time_want_data_test.mbt.
+// The layout scan mirrors expr's date() branch and is MIT material; see
+// THIRD_PARTY_NOTICES.md for the full text. The harness around it is
+// original mbel work under Apache-2.0.
 //
 // Usage (from tools/time_oracle):
 //

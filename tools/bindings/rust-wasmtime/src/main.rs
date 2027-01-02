@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 //! mbel Rust embedding example.
 //!
 //! Run from this directory:  cargo run --release

@@ -234,13 +234,18 @@ parser TestParse ✅:上游 105 条输入已全部转写为 AST 形状对照
 **行为等价**抽样(43/43,双引擎;`expr_test/optimizer_sample_test.mbt`)——
 不移植 pass,但结果必须一致,这正是该项该验的性质。4.5 后 builtin_test 904 行对齐。
 
-> 转写来源与许可:两张转写表取自 expr-lang/expr 的
-> commit `4b31df3`(即 tag v1.17.8 + 8;v1.17.8 tag 本身的
-> TestExpr 为 163 行,167 是 `4b31df3` 的数字),上游为 MIT
-> (Copyright (c) 2018 Anton Medvedev)。上游版权与完整 MIT 文本见仓库根部
-> [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md);两个测试文件的
-> 文件级声明为 `Apache-2.0 AND MIT`,周边 MoonBit 测试骨架仍为
-> Apache-2.0。
+> 转写来源与许可:TestExpr / TestCheck / TestParse 表、
+> optimizer 的 TestOptimize 抽样表以及 `tools/time_oracle/main.go` 的
+> date() 七种 layout 扫描取自 expr-lang/expr 的 commit `4b31df3`
+> (即 tag v1.17.8 + 8;v1.17.8 tag 本身的 TestExpr 为 163 行,167 是
+> `4b31df3` 的数字),上游为 MIT (Copyright (c) 2018 Anton Medvedev)。
+> 上游版权与完整 MIT 文本见仓库根部
+> [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md);上述文件
+> (`expr_test/want_table_test.mbt`、`expr_test/checker_ok_test.mbt`、
+> `expr_test/parse_want_data_test.mbt`、`expr_test/parse_want_test.mbt`、
+> `tools/parse_corpus.txt`、`expr_test/optimizer_sample_data_test.mbt`、
+> `tools/time_oracle/main.go`)的文件级声明为
+> `Apache-2.0 AND MIT`,周边 MoonBit/Go 测试骨架仍为 Apache-2.0。
 
 ## 7. 双引擎实测:性能与稳定性对比(2026-09-06,f37f10d 后)
 

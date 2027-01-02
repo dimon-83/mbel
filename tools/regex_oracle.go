@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+//
 // Command regex_oracle evaluates a corpus of RE2 pattern/subject pairs
 // with Go's regexp package (RE2) and prints one verdict per case.
 //

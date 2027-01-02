@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 // Expr aggregate compilation regression: a predicate argument compiles
 // to a reusable sub-program (OP_CALLAGG) that runs on the VM with
 // typed predicate slots (# / #index / #acc).

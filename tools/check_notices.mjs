@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: Apache-2.0
 // Verifies the third-party attribution contract (Jexl + expr-lang).
 //
 // The ported files are dual-licensed (Apache-2.0 AND MIT) because they
@@ -85,13 +86,88 @@ for (const [name, item] of Object.entries(SECTIONS)) {
 }
 
 if (covered.length === 0) fail('THIRD_PARTY_NOTICES.md lists no covered files');
+const coveredPaths = new Set(covered.map((entry) => entry.path));
+
+// These rows are the attribution contract. Dropping one of them (or
+// reclassifying it as original work) would silently remove the MIT grant
+// that applies to it; a deliberate change belongs in this list too.
+const REQUIRED_COVERED = [
+  'expr_test/want_table_test.mbt',
+  'expr_test/checker_ok_test.mbt',
+  'expr_test/parse_want_data_test.mbt',
+  'expr_test/parse_want_test.mbt',
+  'tools/parse_corpus.txt',
+  'expr_test/optimizer_sample_data_test.mbt',
+  'tools/time_oracle/main.go',
+  'ast/ast.mbt',
+  'engine/engine.mbt',
+  'engine/expression.mbt',
+  'lexer/lexer.mbt',
+  'grammar/grammar.mbt',
+  'parser/parser.mbt',
+  'evaluator/evaluator.mbt',
+  'evaluator/semantics.mbt',
+  'engine_test/engine_test.mbt',
+  'lexer_test/lexer_test.mbt',
+  'parser_test/parser_test.mbt',
+  'evaluator_test/evaluator_test.mbt',
+];
+for (const rel of REQUIRED_COVERED) {
+  if (!coveredPaths.has(rel)) {
+    fail(`${rel} must be listed in the covered-material tables of THIRD_PARTY_NOTICES.md`);
+  }
+}
+
+// Generators must keep emitting the SPDX header into the fixtures they
+// rewrite; otherwise regeneration silently turns covered material back
+// into Apache-only files.
+const GENERATOR_OUTPUT_HEADERS = [
+  {
+    script: 'tools/gen_parse_mbt.py',
+    headers: [
+      'SPDX-License-Identifier: Apache-2.0 AND MIT',
+      'SPDX-FileCopyrightText: 2018 Anton Medvedev',
+    ],
+  },
+  {
+    script: 'tools/gen_optimizer_sample.py',
+    headers: [
+      'SPDX-License-Identifier: Apache-2.0 AND MIT',
+      'SPDX-FileCopyrightText: 2018 Anton Medvedev',
+    ],
+  },
+  {
+    script: 'tools/gen_time_mbt.py',
+    headers: ['SPDX-License-Identifier: Apache-2.0'],
+  },
+  {
+    script: 'tools/gen_regex_mbt.py',
+    headers: ['SPDX-License-Identifier: Apache-2.0'],
+  },
+  {
+    script: 'tools/gen_corpus_mbt.py',
+    headers: ['SPDX-License-Identifier: Apache-2.0'],
+  },
+];
+for (const { script, headers } of GENERATOR_OUTPUT_HEADERS) {
+  const body = read(script);
+  for (const header of headers) {
+    if (!body.includes(header)) {
+      fail(`${script} no longer emits "${header}" into its generated fixture`);
+    }
+  }
+}
 
 // README.md is a symlink to README.mbt.md and points at the Jexl section
-// by its line number. Keep the pointer, its anchor, and the line it names
-// in sync — an edit above the Jexl heading must not silently retarget it.
+// by its line number. Derive that line from the notices so an edit above
+// the Jexl heading cannot silently retarget the pointer.
 const readme = read('README.mbt.md');
-if (!readme.includes('THIRD_PARTY_NOTICES.md:64')) {
-  fail('README.mbt.md must point at THIRD_PARTY_NOTICES.md:64 (the TomFrost/Jexl section)');
+const noticeLines = notices.split('\n');
+const jexlLine = noticeLines.findIndex((line) => /^##\s+TomFrost\/Jexl\s*$/.test(line));
+if (jexlLine < 0) fail('THIRD_PARTY_NOTICES.md lacks the TomFrost/Jexl section heading');
+const jexlPointer = `THIRD_PARTY_NOTICES.md:${jexlLine + 1}`;
+if (!readme.includes(jexlPointer)) {
+  fail(`README.mbt.md must point at ${jexlPointer} (the TomFrost/Jexl section)`);
 }
 if (!readme.includes('THIRD_PARTY_NOTICES.md#tomfrostjexl')) {
   fail('README.mbt.md must link THIRD_PARTY_NOTICES.md#tomfrostjexl');
@@ -102,25 +178,27 @@ if (!readme.includes('docs/license-notes.md')) {
   fail('README.mbt.md must link docs/license-notes.md');
 }
 read('docs/license-notes.md');
-const jexlHeading = notices.split('\n')[63] ?? '';
-if (!/^##\s+TomFrost\/Jexl/.test(jexlHeading)) {
-  fail(
-    `THIRD_PARTY_NOTICES.md:64 is not the Jexl heading (got "${jexlHeading}") — update the README pointer`,
-  );
-}
 
-// Every file that declares itself a Jexl port must be in the covered table:
-// that is what keeps a newly added port from shipping with only Apache-2.0.
-const coveredPaths = new Set(covered.map((entry) => entry.path));
+// Every first-party code file carries an SPDX identifier, and every file
+// whose header declares itself a Jexl port or an expr transcription must be
+// in the covered table: that keeps a newly added port from shipping with
+// only Apache-2.0.
 const sourceFiles = [];
 (function walk(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if (entry.name === '_build' || entry.name === 'node_modules' || entry.name.startsWith('.')) {
+    if (
+      entry.name === '_build' ||
+      entry.name === 'node_modules' ||
+      entry.name === 'target' ||
+      entry.name === 'architecture.html' ||
+      entry.name === 'architecture-dialect-engine.html' ||
+      (entry.name.startsWith('.') && entry.name !== '.githooks')
+    ) {
       continue;
     }
     const full = join(dir, entry.name);
     if (entry.isDirectory()) walk(full);
-    else if (/\.(mbt|js|ts|py|sh)$/.test(entry.name)) {
+    else if (/\.(mbt|js|mjs|ts|py|sh|go|rs|html)$/.test(entry.name) || entry.name === 'pre-commit') {
       sourceFiles.push(relative(root, full));
     }
   }
@@ -128,8 +206,16 @@ const sourceFiles = [];
 
 for (const rel of sourceFiles) {
   const head = readFileSync(join(root, rel), 'utf8').split('\n').slice(0, 12).join('\n');
-  if (/ported from jexl/i.test(head) && !coveredPaths.has(rel)) {
-    fail(`${rel} declares itself a Jexl port but is not listed in THIRD_PARTY_NOTICES.md`);
+  if (!head.includes('SPDX-License-Identifier:')) {
+    fail(`${rel} lacks an SPDX-License-Identifier in its header`);
+  }
+  const declaresTranscription =
+    /ported from jexl/i.test(head) ||
+    /transcribed from expr-lang\/expr/i.test(head) ||
+    /reference expr optimizer test table/i.test(head) ||
+    /upstream table's 105 inputs/i.test(head);
+  if (declaresTranscription && !coveredPaths.has(rel)) {
+    fail(`${rel} declares itself a third-party port/transcription but is not listed in THIRD_PARTY_NOTICES.md`);
   }
 }
 
@@ -186,5 +272,5 @@ for (const required of ['Unicode License V3', 'LICENSE-UNICODE.txt', 'Unicode-3.
 }
 
 console.log(
-  `notices OK: LICENSE is Apache-2.0, ${Object.keys(SECTIONS).length} upstream MIT attributions, ${covered.length} covered files carry SPDX headers, Unicode V3 notice ships`,
+  `notices OK: LICENSE is Apache-2.0, ${Object.keys(SECTIONS).length} upstream MIT attributions, ${covered.length} covered files carry SPDX headers, ${sourceFiles.length} code files carry SPDX identifiers, Unicode V3 notice ships`,
 );

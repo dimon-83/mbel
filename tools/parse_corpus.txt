@@ -1,6 +1,10 @@
-# expr parser_test.go TestParse inputs, one per line. Escapes (\n \t \r \\)
-# are decoded by tools/parse_oracle.go, which freezes expr's AST shape into
-# engine-agnostic mbel dump form for expr_test/parse_want_test.mbt.
+# SPDX-License-Identifier: Apache-2.0 AND MIT
+# SPDX-FileCopyrightText: 2018 Anton Medvedev
+#
+# expr parser_test.go TestParse inputs (expr-lang/expr commit 4b31df3), one
+# per line. Escapes (\n \t \r \\) are decoded by tools/parse_oracle.go, which
+# freezes expr's AST shape into engine-agnostic mbel dump form for
+# expr_test/parse_want_test.mbt. See THIRD_PARTY_NOTICES.md for the MIT text.
 a
 "str"
 `hello\nworld`

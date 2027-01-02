@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+
 //! Embed the [MBEL](https://github.com/dimon-83/mbel) expression engine in Rust.
 //!
 //! The crate embeds MBEL's portable **C-ABI** wasm artifact

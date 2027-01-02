@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Regenerates engine_test/corpus_data_test.mbt from tools/corpus*.txt."""
 def mbt_escape(s):
     out = []
@@ -24,6 +25,7 @@ for line in open(os.path.join(base, 'tools/corpus_ctx.txt')).read().split('\n'):
     else:
         exprs.append(line); ctxs.append('')
 with open(os.path.join(base, 'engine_test/corpus_data_test.mbt'), 'w') as f:
+    f.write('// SPDX-License-Identifier: Apache-2.0\n')
     f.write('// AUTO-GENERATED from tools/corpus.txt + corpus_ctx.txt — do not edit.\n')
     f.write('// Regenerate with tools/gen_corpus_mbt.py\n\n///|\nlet corpus_exprs : Array[String] = [\n')
     for e in exprs: f.write('  "' + mbt_escape(e) + '",\n')

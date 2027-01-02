@@ -70,7 +70,9 @@ crashes there); mbel returns undefined.
 - `expr_test/optimizer_sample_test.mbt` — evaluates the same inputs on both
   engines with env `{a: 1, b: 2, c: 3}` and asserts the same results. mbel
   has constant folding only, so this pins the property that has to hold
-  without the passes: identical values. 43/43.
+  without the passes: identical values. 43/43. The frozen table is expr
+  MIT material: it carries an `Apache-2.0 AND MIT` header emitted by the
+  generator, and is listed in `THIRD_PARTY_NOTICES.md`. Do not strip it.
 
 ## Unicode classes for `\p{…}`
 
@@ -89,7 +91,9 @@ crashes there); mbel returns undefined.
 - `tools/time_corpus.txt` — `date()` inputs.
 - `tools/time_oracle/` — evaluates each input exactly as expr's `date()`
   does (the 7-layout scan with Go's `time.Parse`) and prints int64
-  `UnixNano`, or `ERR`.
+  `UnixNano`, or `ERR`. The seven-layout scan is transcribed from expr's
+  `builtin.go`, so this Go file is `Apache-2.0 AND MIT` (see
+  `THIRD_PARTY_NOTICES.md`).
 - `tools/gen_time_mbt.py` — freezes that into
   `expr_test/time_want_data_test.mbt`; `expr_test/time_want_test.mbt` runs
   the same inputs through mbel on both engines. 27 cases, including
@@ -99,7 +103,9 @@ crashes there); mbel returns undefined.
 ## Parser differential corpus (`TestParse`)
 
 - `tools/parse_corpus.txt` — the 105 inputs of upstream
-  `parser/parser_test.go`'s `TestParse` table.
+  `parser/parser_test.go`'s `TestParse` table. The file (and the frozen
+  table generated from it) is expr MIT material and carries an
+  `Apache-2.0 AND MIT` header; see `THIRD_PARTY_NOTICES.md`.
 - `tools/parse_oracle/` — a small Go module that parses each input with the
   *reference* expr parser and prints the AST in mbel's `dump()` convention
   (`go run . ../../tools/parse_corpus.txt`). It `replace`s
@@ -107,7 +113,8 @@ crashes there); mbel returns undefined.
   dependencies, so it resolves offline. Set `GOCACHE` to a workspace path if
   the sandbox forbids the default cache location.
 - `tools/gen_parse_mbt.py` — freezes the oracle output into
-  `expr_test/parse_want_data_test.mbt`.
+  `expr_test/parse_want_data_test.mbt` (emitting the dual-license header;
+  do not strip it).
 - `expr_test/parse_want_test.mbt` — asserts mbel's parser produces exactly
   that shape. Currently 96 of 105 rows match; the 9 remaining are listed
   with their reason in `parse_want_skips()`.

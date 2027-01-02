@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Freezes expr's TestParse AST shapes into a MoonBit table.
 
 Runs tools/parse_oracle (the real expr parser, dumping in mbel's `dump()`
@@ -83,9 +84,15 @@ def main():
     if len(wants) != len(exprs):
         sys.exit("oracle returned %d verdicts for %d cases" % (len(wants), len(exprs)))
     lines = [
+        "// SPDX-License-Identifier: Apache-2.0 AND MIT",
+        "// SPDX-FileCopyrightText: 2018 Anton Medvedev",
+        "//",
         "// AUTO-GENERATED from tools/parse_corpus.txt — do not edit.",
         "// Regenerate with tools/gen_parse_mbt.py (runs the expr parser via",
         "// tools/parse_oracle).",
+        "//",
+        "// The inputs and expected AST shapes are expr-lang/expr MIT material;",
+        "// see THIRD_PARTY_NOTICES.md. The MoonBit harness is original mbel work.",
         "//",
         '// `want` is expr\'s AST for the same source, rendered in mbel\'s',
         "// dump() convention; expr_test/parse_want_test.mbt asserts mbel's",

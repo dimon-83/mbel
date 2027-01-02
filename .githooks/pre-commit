@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
 # Commit gate: block commits that do not compile or do not pass the test
 # suite. Installed per-clone with `git config core.hooksPath .githooks`
 # (see .githooks/README.md) — the hook file alone does nothing until that

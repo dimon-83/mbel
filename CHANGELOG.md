@@ -42,6 +42,21 @@ All notable changes to mbel are documented here. The format follows
   statically checked standard-dialect expression (or `eval_expr_checked`
   for a checked one-shot).
 
+### Documentation
+
+- **Complete expr MIT attribution.** `THIRD_PARTY_NOTICES.md` now also lists
+  the expr-derived material that was missing from the covered-material table:
+  the 105-row `TestParse` corpus (`tools/parse_corpus.txt`,
+  `expr_test/parse_want_data_test.mbt`, `expr_test/parse_want_test.mbt`), the
+  43-row `TestOptimize` sample (`expr_test/optimizer_sample_data_test.mbt`),
+  and the seven-layout `date()` scan reproduced in
+  `tools/time_oracle/main.go`. Those files carry
+  `Apache-2.0 AND MIT` headers (the generators emit them), and
+  `tools/check_notices.mjs` now requires them, keeps the README line pointer
+  in sync, and enforces an SPDX header on every first-party code file. Docs
+  (`README`, `docs/license-notes.md`, `docs/coverage-vs-expr.md`) updated to
+  match.
+
 ## [0.6.1] - 2026-12-28
 
 ### Added

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: Apache-2.0
 // mbel C-ABI embedding example for Node.js (plain Node >= 16, no options).
 //
 // Run from the repo root:  node tools/bindings/node-cabi.mjs
